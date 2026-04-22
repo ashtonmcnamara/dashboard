@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dal Dashboard - Aero Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Frutiger Aero Palette */
+            --glass-bg: rgba(240, 248, 255, 0.65);
+            --text-dark: #1a2634;
+            
+            /* Glossy Course Gradients */
+            --poli2420-grad: linear-gradient(to bottom, #ffb347, #ffcc33); 
+            --poli2530-grad: linear-gradient(to bottom, #ce93d8, #ab47bc); 
+            --poli2302-grad: linear-gradient(to bottom, #ef5350, #c62828); 
+            --sust2001-grad: linear-gradient(to bottom, #66bb6a, #2e7d32); 
+
+            --aero-shadow: 0 5px 15px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.6);
+            --radius: 12px;
+        }
+
+        html { height: 100%; }
+
+        body {
+            margin: 0; padding: 20px;
+            box-sizing: border-box;
+            height: 100vh;
+            font-family: Verdana, Tahoma, sans-serif;
+            background: url('https://i.redd.it/over-50-frutiger-aero-wallpapers-2008ify-your-pc-v0-sokqnpc2nz9b1.jpg?width=2560&format=pjpg&auto=webp&s=253fb6f3e8c05a174f4bf90a0cc3efbd03d01876') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        /* --- Aero Window Mixin --- */
+        .aero-window {
+            background: var(--glass-bg);
+            border-radius: var(--radius);
+            border: 2px solid white;
+            box-shadow: var(--aero-shadow);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aero-window::before {
+            content: ''; position: absolute; top: 0; left: -50%;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%);
+            transform: skewX(-20deg); pointer-events: none;
+            z-index: 0;
+        }
+
+        .aero-window > * { position: relative; z-index: 1; }
+
+        #sidebar-toggle-check { display: none; }
+
+        /* --- Top Row --- */
+        .top-nav {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            min-height: 105px;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
+        .nav-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-decoration: none; color: #0d47a1; padding: 10px;
+            border-radius: 15px;
+            background: linear-gradient(to bottom, #ffffff 0%, #c3e3fa 50%, #8abce6 51%, #b6dffd 100%);
+            border: 2px solid #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 2px 3px rgba(255,255,255,0.8);
+            transition: all 0.2s;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(49, 130, 206, 0.4), inset 0 2px 3px rgba(255,255,255,0.9);
+            filter: brightness(1.1);
+        }
+
+        .nav-btn i {
+            font-size: 2rem; margin-bottom: 8px;
+            background: linear-gradient(to bottom, #1e88e5, #0d47a1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+
+        .nav-text { font-weight: 700; font-size: 0.85rem; text-align: center; }
+
+        /* --- Journals Button --- */
+        .journals-container { display: flex; justify-content: center; margin-bottom: -10px; z-index: 10;}
+        
+        .journals-trigger-btn {
+            width: 100%; max-width: 600px; padding: 15px 25px;
+            font-family: Verdana, sans-serif; font-size: 1.1rem; font-weight: bold;
+            border: 2px solid white; border-radius: 50px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(230,240,255,0.8));
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2), inset 0 2px 5px rgba(255,255,255,0.8);
+            cursor: pointer; color: #0d47a1; text-shadow: 0 1px 0 white;
+            transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        
+        .journals-trigger-btn:hover { 
+            background: white; 
+            box-shadow: 0 6px 15px rgba(49, 130, 206, 0.4), inset 0 2px 5px rgba(255,255,255,0.9);
+            transform: translateY(-2px);
+        }
+
+        /* --- Main Content Grid --- */
+        .main-content {
+            display: grid;
+            grid-template-columns: 3fr 4fr 70px;
+            gap: 25px;
+            flex-grow: 1;
+            min-height: 0; 
+            transition: grid-template-columns 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding-bottom: 10px;
+        }
+
+        #sidebar-toggle-check:checked ~ .main-content {
+            grid-template-columns: 3fr 4fr 260px;
+        }
+
+        /* --- Col 1: Bookmarks --- */
+        .col-embed {
+            display: flex; flex-direction: column; padding: 20px; z-index: 1;
+        }
+
+        .bm-header {
+            font-size: 1.2rem; font-weight: 700; margin-bottom: 15px;
+            color: #0d47a1; text-shadow: 0 1px 0 white;
+            display: flex; align-items: center; gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.5); padding-bottom: 10px;
+        }
+
+        .bm-list {
+            flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column;
+            gap: 8px; padding-right: 5px;
+        }
+
+        .bm-item {
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.7) 0%, rgba(230,240,255,0.4) 100%);
+            border: 1px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-radius: 8px; padding: 8px 12px;
+            transition: all 0.2s;
+        }
+
+        .bm-item:hover {
+            background: linear-gradient(to bottom, #ffffff 0%, #e1f5fe 100%);
+            transform: scale(1.02);
+        }
+
+        .bm-link {
+            text-decoration: none; color: #1565c0; font-weight: 600; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 10px; flex-grow: 1;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+            word-break: break-word; line-height: 1.2;
+        }
+
+        .bm-icon-circle {
+            min-width: 28px; height: 28px;
+            background: linear-gradient(to bottom, #ffffff, #bbdefb);
+            border-radius: 50%; border: 1px solid white;
+            display: flex; align-items: center; justify-content: center;
+            color: #1565c0; font-size: 0.8rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .bm-delete {
+            background: none; border: none; color: #ef5350;
+            cursor: pointer; padding: 5px; transition: transform 0.2s;
+            text-shadow: 0 1px 0 white; margin-left: 8px;
+        }
+        .bm-delete:hover { transform: scale(1.2); }
+
+        .bm-form {
+            display: flex; gap: 10px;
+            margin-top: 15px; padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.5);
+            align-items: center;
+        }
+
+        .bm-input {
+            padding: 8px 12px; font-family: Verdana, sans-serif;
+            border: 1px solid #fff; border-radius: 8px;
+            background: rgba(255,255,255,0.7); box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 0.9rem; outline: none; color: var(--text-dark);
+            flex: 1; min-width: 0; 
+        }
+        .bm-input:focus { background: white; }
+
+        .bm-add-btn {
+            width: 40px; height: 35px;
+            background: linear-gradient(to bottom, #a5d6a7, #66bb6a);
+            color: white; border: 2px solid white; text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            border-radius: 8px; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .bm-add-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+        /* --- Col 2: Course Grid --- */
+        .col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            overflow-y: auto;
+            z-index: 1;
+            padding: 10px; margin: -10px; 
+        }
+
+        .grid-card {
+            padding: 12px 15px;
+            display: flex; flex-direction: column;
+            color: white;
+            border-radius: var(--radius);
+            border: 2px solid rgba(255,255,255,0.6);
+            box-shadow: var(--aero-shadow), inset 0 0 20px rgba(255,255,255,0.3);
+            position: relative; overflow: hidden;
+            transition: transform 0.2s;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+            justify-content: center;
+        }
+
+        .grid-card::after {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 100%; height: 35px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
+            border-radius: 10px 10px 0 0;
+        }
+
+        .grid-card:hover { transform: scale(1.03); z-index: 10; }
+        .grid-card h3 { margin: 0 0 10px 0; font-size: 1.2rem; font-weight: 700; z-index: 2;}
+
+        .card-poli2420 { background: var(--poli2420-grad); }
+        .card-poli2530 { background: var(--poli2530-grad); }
+        .card-poli2302 { background: var(--poli2302-grad); }
+        .card-sust2001 { background: var(--sust2001-grad); }
+
+        .link-list {
+            list-style: none; display: flex; flex-direction: column;
+            gap: 6px; position: relative; z-index: 2;
+        }
+
+        .link-list a {
+            text-decoration: none; color: white;
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 10px; border-radius: 8px;
+            font-size: 0.8rem; font-weight: 600;
+            display: flex; align-items: center; gap: 10px;
+            transition: all 0.2s;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .link-list a:hover { background: rgba(255, 255, 255, 0.3); transform: translateX(3px); }
+
+        /* --- Col 3: Sidebar --- */
+        .col-sidebar {
+            position: relative; height: 100%; display: flex; flex-direction: column; z-index: 5;
+            padding: 5px; margin: -5px; 
+        }
+        
+        .toggle-label {
+            width: 70px; height: 60px;
+            background: linear-gradient(to bottom, #42a5f5, #1e88e5);
+            color: white; border: 2px solid white;
+            border-radius: var(--radius) var(--radius) 0 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; cursor: pointer;
+            transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-bottom: 15px; user-select: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 2px 3px rgba(255,255,255,0.6);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            align-self: flex-end; 
+        }
+
+        #sidebar-toggle-check:checked ~ .main-content .toggle-label { 
+            width: 100%; align-self: center;
+        }
+
+        .toggle-label:hover { filter: brightness(1.1); }
+        .toggle-label::after { content: "\f0c9"; font-family: "Font Awesome 6 Free"; font-weight: 900; }
+        #sidebar-toggle-check:checked ~ .main-content .toggle-label::after { content: "\f00d"; }
+        
+        .sidebar-content {
+            flex-grow: 1; padding: 25px; display: flex; flex-direction: column; gap: 15px;
+            opacity: 0; visibility: hidden; transform: translateX(20px);
+            transition: all 0.3s ease;
+        }
+
+        #sidebar-toggle-check:checked ~ .main-content .sidebar-content {
+            opacity: 1; visibility: visible; transform: translateX(0);
+        }
+
+        .personal-btn {
+            background: linear-gradient(to bottom, rgba(255,255,255,0.8), rgba(240,248,255,0.6));
+            color: #1565c0; text-decoration: none;
+            padding: 12px 15px; border-radius: 12px;
+            display: flex; align-items: center; gap: 15px;
+            font-weight: 700; font-size: 0.95rem; white-space: nowrap;
+            transition: all 0.2s;
+            border: 1px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .personal-btn:hover {
+            background: white; transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.2);
+        }
+
+        /* --- Modal Styles --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            z-index: 9999; 
+            display: flex; align-items: center; justify-content: center;
+            visibility: hidden; 
+            opacity: 0; 
+            pointer-events: none; 
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active { 
+            visibility: visible; 
+            opacity: 1; 
+            pointer-events: auto; 
+        }
+
+        .modal-content {
+            width: 90%; max-width: 800px; max-height: 80vh;
+            padding: 25px; display: flex; flex-direction: column; gap: 20px;
+            transform: scale(0.95); transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content { transform: scale(1); }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px;
+        }
+        
+        .modal-header h2 { margin: 0; color: #0d47a1; text-shadow: 0 1px 0 white; }
+
+        .close-modal-btn {
+            background: none; border: none; font-size: 1.5rem; color: #ef5350;
+            cursor: pointer; text-shadow: 0 1px 0 white; transition: transform 0.2s;
+        }
+        .close-modal-btn:hover { transform: scale(1.2); }
+
+        .journals-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px; overflow-y: auto; padding-right: 10px; flex-grow: 1;
+        }
+
+        .journal-card {
+            background: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(230,240,255,0.7));
+            border: 2px solid white; border-radius: 12px;
+            padding: 15px; text-align: center; position: relative;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); transition: all 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+
+        .journal-card:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(13, 71, 161, 0.2); }
+
+        .journal-card i { font-size: 2.5rem; color: #1565c0; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .journal-card a { text-decoration: none; color: var(--text-dark); font-weight: bold; font-size: 1.1rem; }
+        .journal-card a::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+
+        .delete-journal {
+            position: absolute; top: 5px; right: 8px; z-index: 2;
+            background: rgba(239, 83, 80, 0.1); border: none; color: #ef5350;
+            border-radius: 50%; width: 25px; height: 25px; cursor: pointer; transition: 0.2s;
+            display: none; align-items: center; justify-content: center;
+        }
+        .journal-card:hover .delete-journal { display: flex; }
+        .delete-journal:hover { background: #ef5350; color: white; }
+
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.3); border-radius: 10px;}
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(to right, #90caf9, #64b5f6);
+            border: 2px solid rgba(255,255,255,0.8);
+            border-radius: 10px; box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content { display: flex; flex-direction: column; height: auto; overflow: visible; }
+            #sidebar-toggle-check:checked ~ .main-content { grid-template-columns: none; }
+            .col-embed, .col-grid { height: 400px; }
+            .col-sidebar { height: auto; }
+            .toggle-label { display: none; }
+            .sidebar-content {
+                opacity: 1; visibility: visible; transform: none;
+                display: grid; grid-template-columns: 1fr 1fr; height: auto;
+            }
+        }
+        @media (max-width: 600px) {
+            .top-nav { grid-template-columns: repeat(3, 1fr); height: auto; }
+            .col-grid { grid-template-columns: 1fr; height: auto; overflow: visible; }
+            .sidebar-content { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <input type="checkbox" id="sidebar-toggle-check" checked>
+
+    <div class="top-nav">
+        <a href="https://dalonline.dal.ca/" class="nav-btn"><i class="fa-solid fa-globe"></i><span class="nav-text">Dal Online</span></a>
+        <a href="https://www.novanet.ca/" class="nav-btn"><i class="fa-solid fa-book"></i><span class="nav-text">Novanet</span></a>
+        <a href="https://dal.brightspace.com/d2l/home" class="nav-btn"><i class="fa-solid fa-laptop-code"></i><span class="nav-text">Brightspace</span></a>
+        <a href="https://gemini.google.com/app/32ea1fb9df4eaa89" class="nav-btn"><i class="fa-solid fa-star"></i><span class="nav-text">Gemini</span></a>
+        <a href="https://scholar.google.com" class="nav-btn"><i class="fa-solid fa-graduation-cap"></i><span class="nav-text">Scholar</span></a>
+        <a href="https://uachieve.dal.ca/" class="nav-btn"><i class="fa-solid fa-chart-pie"></i><span class="nav-text">DARS</span></a>
+    </div>
+
+    <div class="journals-container">
+        <button id="openJournalsBtn" class="journals-trigger-btn">
+            <i class="fa-solid fa-newspaper"></i> Open Journals & Publications
+        </button>
+    </div>
+
+    <div class="main-content">
+        <div class="col-embed aero-window">
+            <div class="bm-header">
+                <span><i class="fa-solid fa-bookmark" style="color:#42a5f5;"></i> Quick Links</span>
+            </div>
+            <div class="bm-list" id="bookmarkList"></div>
+            <form class="bm-form" id="bookmarkForm">
+                <input type="text" class="bm-input" id="bmTitle" placeholder="Name" required>
+                <input type="url" class="bm-input" id="bmUrl" placeholder="http://..." required>
+                <button type="submit" class="bm-add-btn"><i class="fa-solid fa-plus"></i></button>
+            </form>
+        </div>
+
+        <div class="col-grid">
+            <div class="grid-card card-poli2420">
+                <h3>POLI 2420</h3>
+                <div class="link-list">
+                    <a href="https://docs.google.com/document/d/1Y7NHaSP8pOeo7gE6ov3_HkKfetMx7KC19xrYkysm1Lg/edit?tab=t.cs9nlmfj25ik#heading=h.gs7eyjwoo9vd" target="_blank"><i class="fa-solid fa-pen-to-square"></i> Dashboard & Notes</a>
+                    <a href="https://dal.brightspace.com/d2l/home/418648" target="_blank"><i class="fa-solid fa-school"></i> Brightspace Page</a>
+                    <a href="https://dal.brightspace.com/d2l/le/content/418648/Home" target="_blank"><i class="fa-solid fa-file-pdf"></i> Syllabus</a>
+                    <a href="https://drive.google.com/drive/folders/1hx0lUc_v0DFeTrxGCQyXi73dn4GLzc9X?usp=drive_link" target="_blank"><i class="fa-brands fa-google-drive"></i> Drive Folder</a>
+                </div>
+            </div>
+            <div class="grid-card card-poli2530">
+                <h3>POLI 2530</h3>
+                <div class="link-list">
+                    <a href="https://docs.google.com/document/d/19uhFYfzfAbZWZ0W1jTzB-603NPb2X68LvpmKlzYIei4/edit?tab=t.cs9nlmfj25ik#heading=h.er31syt26xox" target="_blank"><i class="fa-solid fa-pen-to-square"></i> Dashboard & Notes</a>
+                    <a href="https://dal.brightspace.com/d2l/home/414111" target="_blank"><i class="fa-solid fa-school"></i> Brightspace Page</a>
+                    <a href="https://dal.brightspace.com/d2l/le/content/414111/viewContent/5303791/View" target="_blank"><i class="fa-solid fa-file-pdf"></i> Syllabus</a>
+                    <a href="https://drive.google.com/drive/folders/1GLlEdntpwqDYNoCOb9FGZCfxtfOz-vl5?usp=drive_link" target="_blank"><i class="fa-brands fa-google-drive"></i> Drive Folder</a>
+                </div>
+            </div>
+            <div class="grid-card card-poli2302">
+                <h3>POLI 2302</h3>
+                <div class="link-list">
+                    <a href="https://docs.google.com/document/d/1cTfWAftgrQF1YanzU6olXQieineCZTsnGBczwZwtxjA/edit?tab=t.cs9nlmfj25ik" target="_blank"><i class="fa-solid fa-pen-to-square"></i> Dashboard & Notes</a>
+                    <a href="https://dal.brightspace.com/d2l/home/412595" target="_blank"><i class="fa-solid fa-school"></i> Brightspace Page</a>
+                    <a href="https://dal.brightspace.com/d2l/le/content/412595/viewContent/5285839/View" target="_blank"><i class="fa-solid fa-file-pdf"></i> Syllabus</a>
+                    <a href="https://drive.google.com/drive/folders/1oJ1wFEBmyoJ58GZZq-1wEt5cvYdfJJue?usp=drive_link" target="_blank"><i class="fa-brands fa-google-drive"></i> Drive Folder</a>
+                </div>
+            </div>
+            <div class="grid-card card-sust2001">
+                <h3>SUST 2001</h3>
+                <div class="link-list">
+                    <a href="https://docs.google.com/document/d/1vwCPuoMz-TOYW4R7B-Y2mGk4FUqKxoxBngUNrjBVdwI/edit?tab=t.0#heading=h.gauqp5ru540u" target="_blank"><i class="fa-solid fa-pen-to-square"></i> Dashboard & Notes</a>
+                    <a href="https://dal.brightspace.com/d2l/home/416292" target="_blank"><i class="fa-solid fa-school"></i> Brightspace Page</a>
+                    <a href="https://dal.brightspace.com/d2l/le/content/416292/viewContent/5276921/View" target="_blank"><i class="fa-solid fa-file-pdf"></i> Syllabus</a>
+                    <a href="https://drive.google.com/drive/folders/1DI8tPV0LRzQL49DJaNoTU7RnbU07Qmc1?usp=drive_link" target="_blank"><i class="fa-brands fa-google-drive"></i> Drive Folder</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sidebar">
+            <label for="sidebar-toggle-check" class="toggle-label"></label>
+            <div class="sidebar-content aero-window">
+                <a href="https://www.instagram.com/" target="_blank" class="personal-btn"><i class="fa-brands fa-instagram" style="color:#e1306c"></i> <span>Instagram</span></a>
+                <a href="https://linkedin.com" target="_blank" class="personal-btn"><i class="fa-brands fa-linkedin" style="color:#0077b5"></i> <span>LinkedIn</span></a>
+                <a href="https://quadrus.univeriscloud.com/account/portfolio" target="_blank" class="personal-btn"><i class="fa-solid fa-chart-line" style="color:#27ae60"></i> <span>Quadrus</span></a>
+                <a href="https://my.wealthsimple.com/app/home" target="_blank" class="personal-btn"><i class="fa-solid fa-coins" style="color:#f39c12"></i> <span>Wealthsimple</span></a>
+                <a href="https://pinterest.com" target="_blank" class="personal-btn"><i class="fa-brands fa-pinterest" style="color:#e60023"></i> <span>Pinterest</span></a>
+                <a href="https://facebook.com" target="_blank" class="personal-btn"><i class="fa-brands fa-facebook" style="color:#7198ed"></i> <span>Facebook</span></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="journalModal">
+        <div class="modal-content aero-window">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-book-open-reader"></i> Reading List</h2>
+                <button class="close-modal-btn" id="closeJournalsBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="journals-grid" id="journalsGrid">
+                </div>
+
+            <form class="bm-form" id="journalForm">
+                <input type="text" class="bm-input" id="journalTitle" placeholder="Publication Name" required>
+                <input type="url" class="bm-input" id="journalUrl" placeholder="https://..." required>
+                <button type="submit" class="bm-add-btn"><i class="fa-solid fa-plus"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Bookmarks Logic ---
+            const bmList = document.getElementById('bookmarkList');
+            const bmForm = document.getElementById('bookmarkForm');
+            const bmTitleInput = document.getElementById('bmTitle');
+            const bmUrlInput = document.getElementById('bmUrl');
+            const bmDefaults = [
+                { title: 'University Email', url: 'https://outlook.office.com/' }, 
+                { title: 'Google Drive', url: 'https://drive.google.com/' }
+            ];
+            
+            let bookmarks = [];
+            try {
+                bookmarks = JSON.parse(localStorage.getItem('dalBookmarks')) || bmDefaults;
+            } catch (e) {
+                bookmarks = bmDefaults;
+            }
+
+            function renderBookmarks() {
+                bmList.innerHTML = '';
+                bookmarks.forEach((bm, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'bm-item';
+                    item.innerHTML = `<a href="${bm.url}" target="_blank" class="bm-link"><div class="bm-icon-circle"><i class="fa-solid fa-link"></i></div>${bm.title}</a><button class="bm-delete" data-index="${index}"><i class="fa-solid fa-xmark"></i></button>`;
+                    bmList.appendChild(item);
+                });
+                document.querySelectorAll('.bm-delete').forEach(btn => btn.addEventListener('click', (e) => {
+                    bookmarks.splice(e.currentTarget.getAttribute('data-index'), 1);
+                    localStorage.setItem('dalBookmarks', JSON.stringify(bookmarks));
+                    renderBookmarks();
+                }));
+            }
+            
+            bmForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                bookmarks.push({ title: bmTitleInput.value, url: bmUrlInput.value });
+                localStorage.setItem('dalBookmarks', JSON.stringify(bookmarks));
+                bmTitleInput.value = ''; bmUrlInput.value = '';
+                renderBookmarks();
+            });
+            renderBookmarks();
+
+            // --- Journals Modal Logic ---
+            const openBtn = document.getElementById('openJournalsBtn');
+            const closeBtn = document.getElementById('closeJournalsBtn');
+            const modal = document.getElementById('journalModal');
+            
+            if (openBtn && modal) {
+                openBtn.addEventListener('click', () => {
+                    modal.classList.add('active');
+                });
+            }
+
+            if (closeBtn && modal) {
+                closeBtn.addEventListener('click', () => {
+                    modal.classList.remove('active');
+                });
+            }
+            
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if(e.target === modal) modal.classList.remove('active');
+                });
+            }
+
+            // --- Journals Data Logic ---
+            const jGrid = document.getElementById('journalsGrid');
+            const jForm = document.getElementById('journalForm');
+            const jTitleInput = document.getElementById('journalTitle');
+            const jUrlInput = document.getElementById('journalUrl');
+            
+            const journalDefaults = [
+                { title: 'Foreign Affairs', url: 'https://www.foreignaffairs.com/' },
+                { title: 'Foreign Policy', url: 'https://foreignpolicy.com/' },
+                { title: 'International Security', url: 'https://direct.mit.edu/isec' },
+                { title: 'The Economist', url: 'https://www.economist.com/' }
+            ];
+            
+            let journals = [];
+            try {
+                journals = JSON.parse(localStorage.getItem('dalJournals')) || journalDefaults;
+            } catch (e) {
+                journals = journalDefaults;
+            }
+
+            function renderJournals() {
+                jGrid.innerHTML = '';
+                journals.forEach((journal, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'journal-card';
+                    card.innerHTML = `
+                        <button class="delete-journal" data-index="${index}"><i class="fa-solid fa-xmark" style="font-size: 1rem; text-shadow:none;"></i></button>
+                        <i class="fa-solid fa-book-journal-whills"></i>
+                        <a href="${journal.url}" target="_blank">${journal.title}</a>
+                    `;
+                    jGrid.appendChild(card);
+                });
+                document.querySelectorAll('.delete-journal').forEach(btn => btn.addEventListener('click', (e) => {
+                    journals.splice(e.currentTarget.getAttribute('data-index'), 1);
+                    localStorage.setItem('dalJournals', JSON.stringify(journals));
+                    renderJournals();
+                }));
+            }
+
+            if (jForm) {
+                jForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    journals.push({ title: jTitleInput.value, url: jUrlInput.value });
+                    localStorage.setItem('dalJournals', JSON.stringify(journals));
+                    jTitleInput.value = ''; jUrlInput.value = '';
+                    renderJournals();
+                });
+            }
+            
+            renderJournals();
+        });
+    </script>
+</body>
+</html>
