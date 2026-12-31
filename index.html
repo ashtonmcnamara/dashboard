@@ -1,642 +1,3008 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dal Dashboard - Aero Edition</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            /* Frutiger Aero Palette */
-            --glass-bg: rgba(240, 248, 255, 0.65);
-            --text-dark: #1a2634;
-            
-            /* Glossy Course Gradients */
-            --poli2420-grad: linear-gradient(to bottom, #ffb347, #ffcc33); 
-            --poli2530-grad: linear-gradient(to bottom, #ce93d8, #ab47bc); 
-            --poli2302-grad: linear-gradient(to bottom, #ef5350, #c62828); 
-            --sust2001-grad: linear-gradient(to bottom, #66bb6a, #2e7d32); 
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Presence · Home</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS — DARK NAVY (DEFAULT) & WARM IVORY (LIGHT)
+       ========================================================= */
+    :root {
+      --bg-page: #0b131c;
+      --bg-surface: #111c29;
+      --bg-surface-hover: #172638;
+      --bg-elevated: #1a2b3f;
+      --bg-pill: #0f1a26;
+      --bg-input: #0a111a;
+      --border-subtle: rgba(148, 163, 184, 0.15);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text-primary: #eef2f6;
+      --text-secondary: #9fb0c3;
+      --text-muted: #6c7f96;
+      --accent: #d4a359;
+      --accent-soft: rgba(212, 163, 89, 0.14);
+      --accent-border: rgba(212, 163, 89, 0.36);
+      --shadow-card: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
+      --shadow-modal: 0 24px 60px -15px rgba(0, 0, 0, 0.72);
+      --backdrop: rgba(6, 10, 16, 0.72);
+      --rail-width: 68px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
 
-            --aero-shadow: 0 5px 15px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.6);
-            --radius: 12px;
-        }
+    html[data-theme="light"] {
+      --bg-page: #f6f3ed;
+      --bg-surface: #fdfcf9;
+      --bg-surface-hover: #f2eee5;
+      --bg-elevated: #ffffff;
+      --bg-pill: #ede8de;
+      --bg-input: #f9f7f2;
+      --border-subtle: rgba(28, 37, 48, 0.11);
+      --border-strong: rgba(28, 37, 48, 0.24);
+      --text-primary: #1a2430;
+      --text-secondary: #4e5d6e;
+      --text-muted: #7a8796;
+      --accent: #a67428;
+      --accent-soft: rgba(166, 116, 40, 0.10);
+      --accent-border: rgba(166, 116, 40, 0.30);
+      --shadow-card: 0 8px 24px -12px rgba(26, 36, 48, 0.10);
+      --shadow-modal: 0 24px 60px -15px rgba(26, 36, 48, 0.24);
+      --backdrop: rgba(26, 36, 48, 0.36);
+    }
 
-        html { height: 100%; }
+    /* =========================================================
+       BASE & RESET
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
 
-        body {
-            margin: 0; padding: 20px;
-            box-sizing: border-box;
-            height: 100vh;
-            font-family: Verdana, Tahoma, sans-serif;
-            background: url('https://i.redd.it/over-50-frutiger-aero-wallpapers-2008ify-your-pc-v0-sokqnpc2nz9b1.jpg?width=2560&format=pjpg&auto=webp&s=253fb6f3e8c05a174f4bf90a0cc3efbd03d01876') no-repeat center center fixed;
-            background-size: cover;
-            color: var(--text-dark);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            overflow-y: auto;
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
 
-        /* --- Aero Window Mixin --- */
-        .aero-window {
-            background: var(--glass-bg);
-            border-radius: var(--radius);
-            border: 2px solid white;
-            box-shadow: var(--aero-shadow);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            position: relative;
-            overflow: hidden;
-        }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { background: none; border: none; padding: 0; cursor: pointer; }
+    h1, h2, h3, p { margin: 0; }
 
-        .aero-window::before {
-            content: ''; position: absolute; top: 0; left: -50%;
-            width: 100%; height: 100%;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%);
-            transform: skewX(-20deg); pointer-events: none;
-            z-index: 0;
-        }
+    .hidden { display: none !important; }
+    .serif { font-family: var(--font-serif); font-weight: 500; }
+    .mono { font-family: var(--font-mono); }
 
-        .aero-window > * { position: relative; z-index: 1; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
 
-        #sidebar-toggle-check { display: none; }
+    /* =========================================================
+       STATIC LEFT DAILY APP RAIL
+       ========================================================= */
+    .daily-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--rail-width);
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 8px;
+      z-index: 30;
+    }
 
-        /* --- Top Row --- */
-        .top-nav {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 15px;
-            min-height: 105px;
-            flex-shrink: 0;
-            z-index: 2;
-        }
+    .rail-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: visible;
+      padding: 2px 0;
+    }
 
-        .nav-btn {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            text-decoration: none; color: #0d47a1; padding: 10px;
-            border-radius: 15px;
-            background: linear-gradient(to bottom, #ffffff 0%, #c3e3fa 50%, #8abce6 51%, #b6dffd 100%);
-            border: 2px solid #fff;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 2px 3px rgba(255,255,255,0.8);
-            transition: all 0.2s;
-            text-shadow: 0 1px 0 rgba(255,255,255,0.8);
-        }
+    .rail-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .nav-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 15px rgba(49, 130, 206, 0.4), inset 0 2px 3px rgba(255,255,255,0.9);
-            filter: brightness(1.1);
-        }
+    .rail-link {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
 
-        .nav-btn i {
-            font-size: 2rem; margin-bottom: 8px;
-            background: linear-gradient(to bottom, #1e88e5, #0d47a1);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
-        }
+    .rail-link:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
 
-        .nav-text { font-weight: 700; font-size: 0.85rem; text-align: center; }
+    .rail-tooltip {
+      position: absolute;
+      left: 52px;
+      top: 50%;
+      transform: translateY(-50%) translateX(-4px);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: var(--shadow-card);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 60;
+    }
 
-        /* --- Journals Button --- */
-        .journals-container { display: flex; justify-content: center; margin-bottom: -10px; z-index: 10;}
-        
-        .journals-trigger-btn {
-            width: 100%; max-width: 600px; padding: 15px 25px;
-            font-family: Verdana, sans-serif; font-size: 1.1rem; font-weight: bold;
-            border: 2px solid white; border-radius: 50px;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(230,240,255,0.8));
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2), inset 0 2px 5px rgba(255,255,255,0.8);
-            cursor: pointer; color: #0d47a1; text-shadow: 0 1px 0 white;
-            transition: all 0.3s;
-            display: flex; align-items: center; justify-content: center; gap: 10px;
-        }
-        
-        .journals-trigger-btn:hover { 
-            background: white; 
-            box-shadow: 0 6px 15px rgba(49, 130, 206, 0.4), inset 0 2px 5px rgba(255,255,255,0.9);
-            transform: translateY(-2px);
-        }
+    .rail-item:hover .rail-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
 
-        /* --- Main Content Grid --- */
-        .main-content {
-            display: grid;
-            grid-template-columns: 3fr 4fr 70px;
-            gap: 25px;
-            flex-grow: 1;
-            min-height: 0; 
-            transition: grid-template-columns 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            padding-bottom: 10px;
-        }
+    .rail-edit-controls {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      display: flex;
+      gap: 2px;
+      z-index: 40;
+    }
 
-        #sidebar-toggle-check:checked ~ .main-content {
-            grid-template-columns: 3fr 4fr 260px;
-        }
+    .rail-mini-btn {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+    .rail-mini-btn:hover { color: var(--accent); border-color: var(--accent-border); }
 
-        /* --- Col 1: Bookmarks --- */
-        .col-embed {
-            display: flex; flex-direction: column; padding: 20px; z-index: 1;
-        }
+    .rail-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      width: 100%;
+    }
 
-        .bm-header {
-            font-size: 1.2rem; font-weight: 700; margin-bottom: 15px;
-            color: #0d47a1; text-shadow: 0 1px 0 white;
-            display: flex; align-items: center; gap: 10px;
-            border-bottom: 1px solid rgba(255,255,255,0.5); padding-bottom: 10px;
-        }
+    .rail-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.15s ease;
+    }
+    .rail-action-btn.dashed { border-style: dashed; }
+    .rail-action-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .rail-action-btn.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
 
-        .bm-list {
-            flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column;
-            gap: 8px; padding-right: 5px;
-        }
+    /* =========================================================
+       MAIN SHELL & HEADER
+       ========================================================= */
+    .app-shell {
+      margin-left: var(--rail-width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-        .bm-item {
-            display: flex; align-items: center; justify-content: space-between;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.7) 0%, rgba(230,240,255,0.4) 100%);
-            border: 1px solid white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            border-radius: 8px; padding: 8px 12px;
-            transition: all 0.2s;
-        }
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg-page);
+      border-bottom: 1px solid var(--border-subtle);
+    }
 
-        .bm-item:hover {
-            background: linear-gradient(to bottom, #ffffff 0%, #e1f5fe 100%);
-            transform: scale(1.02);
-        }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-        .bm-link {
-            text-decoration: none; color: #1565c0; font-weight: 600; font-size: 0.9rem;
-            display: flex; align-items: center; gap: 10px; flex-grow: 1;
-            text-shadow: 0 1px 0 rgba(255,255,255,0.8);
-            word-break: break-word; line-height: 1.2;
-        }
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+    }
 
-        .bm-icon-circle {
-            min-width: 28px; height: 28px;
-            background: linear-gradient(to bottom, #ffffff, #bbdefb);
-            border-radius: 50%; border: 1px solid white;
-            display: flex; align-items: center; justify-content: center;
-            color: #1565c0; font-size: 0.8rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
+    .mode-btn {
+      padding: 6px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--text-primary); }
+    .mode-btn.active {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .mode-key {
+      font-size: 10px;
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
 
-        .bm-delete {
-            background: none; border: none; color: #ef5350;
-            cursor: pointer; padding: 5px; transition: transform 0.2s;
-            text-shadow: 0 1px 0 white; margin-left: 8px;
-        }
-        .bm-delete:hover { transform: scale(1.2); }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-        .bm-form {
-            display: flex; gap: 10px;
-            margin-top: 15px; padding-top: 15px;
-            border-top: 1px solid rgba(255,255,255,0.5);
-            align-items: center;
-        }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
 
-        .bm-input {
-            padding: 8px 12px; font-family: Verdana, sans-serif;
-            border: 1px solid #fff; border-radius: 8px;
-            background: rgba(255,255,255,0.7); box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
-            font-size: 0.9rem; outline: none; color: var(--text-dark);
-            flex: 1; min-width: 0; 
-        }
-        .bm-input:focus { background: white; }
+    .btn-accent {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      opacity: 0.92;
+    }
 
-        .bm-add-btn {
-            width: 40px; height: 35px;
-            background: linear-gradient(to bottom, #a5d6a7, #66bb6a);
-            color: white; border: 2px solid white; text-shadow: 0 1px 2px rgba(0,0,0,0.3);
-            border-radius: 8px; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
-        }
-        .bm-add-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+      border-radius: var(--radius-sm);
+    }
 
-        /* --- Col 2: Course Grid --- */
-        .col-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            gap: 20px;
-            overflow-y: auto;
-            z-index: 1;
-            padding: 10px; margin: -10px; 
-        }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+    }
 
-        .grid-card {
-            padding: 12px 15px;
-            display: flex; flex-direction: column;
-            color: white;
-            border-radius: var(--radius);
-            border: 2px solid rgba(255,255,255,0.6);
-            box-shadow: var(--aero-shadow), inset 0 0 20px rgba(255,255,255,0.3);
-            position: relative; overflow: hidden;
-            transition: transform 0.2s;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-            justify-content: center;
-        }
+    .kbd {
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      line-height: 1.3;
+    }
 
-        .grid-card::after {
-            content: ''; position: absolute; top: 0; left: 0;
-            width: 100%; height: 35px;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
-            border-radius: 10px 10px 0 0;
-        }
+    /* =========================================================
+       UTILITIES BAR (BELOW HEADER)
+       ========================================================= */
+    .utilities-strip {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
 
-        .grid-card:hover { transform: scale(1.03); z-index: 10; }
-        .grid-card h3 { margin: 0 0 10px 0; font-size: 1.2rem; font-weight: 700; z-index: 2;}
+    .utilities-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 7px 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
 
-        .card-poli2420 { background: var(--poli2420-grad); }
-        .card-poli2530 { background: var(--poli2530-grad); }
-        .card-poli2302 { background: var(--poli2302-grad); }
-        .card-sust2001 { background: var(--sust2001-grad); }
+    .utilities-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
 
-        .link-list {
-            list-style: none; display: flex; flex-direction: column;
-            gap: 6px; position: relative; z-index: 2;
-        }
+    .util-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .util-pill:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface-hover);
+    }
+    .util-pill a {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .util-pill a:hover { color: var(--text-primary); }
 
-        .link-list a {
-            text-decoration: none; color: white;
-            background: rgba(0, 0, 0, 0.15);
-            border: 1px solid rgba(255,255,255,0.3);
-            padding: 6px 10px; border-radius: 8px;
-            font-size: 0.8rem; font-weight: 600;
-            display: flex; align-items: center; gap: 10px;
-            transition: all 0.2s;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
-        }
+    .util-remove {
+      display: none;
+      padding: 0 8px 0 0;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .util-pill:hover .util-remove { display: inline-flex; }
+    .util-remove:hover { color: var(--text-primary); }
 
-        .link-list a:hover { background: rgba(255, 255, 255, 0.3); transform: translateX(3px); }
+    .add-util-btn {
+      margin-left: auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-subtle);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .add-util-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background-color: var(--bg-surface-hover);
+    }
 
-        /* --- Col 3: Sidebar --- */
-        .col-sidebar {
-            position: relative; height: 100%; display: flex; flex-direction: column; z-index: 5;
-            padding: 5px; margin: -5px; 
-        }
-        
-        .toggle-label {
-            width: 70px; height: 60px;
-            background: linear-gradient(to bottom, #42a5f5, #1e88e5);
-            color: white; border: 2px solid white;
-            border-radius: var(--radius) var(--radius) 0 0;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.5rem; cursor: pointer;
-            transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            margin-bottom: 15px; user-select: none;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 2px 3px rgba(255,255,255,0.6);
-            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-            align-self: flex-end; 
-        }
+    /* =========================================================
+       MAIN CONTAINER & SHARED CARD STYLES
+       ========================================================= */
+    .main-content {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      flex: 1;
+    }
 
-        #sidebar-toggle-check:checked ~ .main-content .toggle-label { 
-            width: 100%; align-self: center;
-        }
+    .section-stack { display: flex; flex-direction: column; gap: 22px; }
 
-        .toggle-label:hover { filter: brightness(1.1); }
-        .toggle-label::after { content: "\f0c9"; font-family: "Font Awesome 6 Free"; font-weight: 900; }
-        #sidebar-toggle-check:checked ~ .main-content .toggle-label::after { content: "\f00d"; }
-        
-        .sidebar-content {
-            flex-grow: 1; padding: 25px; display: flex; flex-direction: column; gap: 15px;
-            opacity: 0; visibility: hidden; transform: translateX(20px);
-            transition: all 0.3s ease;
-        }
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-        #sidebar-toggle-check:checked ~ .main-content .sidebar-content {
-            opacity: 1; visibility: visible; transform: translateX(0);
-        }
+    .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
 
-        .personal-btn {
-            background: linear-gradient(to bottom, rgba(255,255,255,0.8), rgba(240,248,255,0.6));
-            color: #1565c0; text-decoration: none;
-            padding: 12px 15px; border-radius: 12px;
-            display: flex; align-items: center; gap: 15px;
-            font-weight: 700; font-size: 0.95rem; white-space: nowrap;
-            transition: all 0.2s;
-            border: 1px solid white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
+    .page-title {
+      font-size: 28px;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
 
-        .personal-btn:hover {
-            background: white; transform: translateX(5px);
-            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.2);
-        }
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
 
-        /* --- Modal Styles --- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-            z-index: 9999; 
-            display: flex; align-items: center; justify-content: center;
-            visibility: hidden; 
-            opacity: 0; 
-            pointer-events: none; 
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-        }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
 
-        .modal-overlay.active { 
-            visibility: visible; 
-            opacity: 1; 
-            pointer-events: auto; 
-        }
+    .card-title { font-size: 19px; line-height: 1.2; }
 
-        .modal-content {
-            width: 90%; max-width: 800px; max-height: 80vh;
-            padding: 25px; display: flex; flex-direction: column; gap: 20px;
-            transform: scale(0.95); transition: transform 0.3s ease;
-        }
+    /* Favicon + Monogram Fallback */
+    .ico-wrap {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ico-wrap.lg { width: 20px; height: 20px; }
+    .ico-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      object-fit: contain;
+      display: block;
+    }
+    .ico-mono {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      background-color: var(--bg-pill);
+      color: var(--accent);
+      font-size: 9px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.02em;
+    }
+    .ico-mono.show { display: inline-flex; }
 
-        .modal-overlay.active .modal-content { transform: scale(1); }
+    /* =========================================================
+       MODE 1: SCHOOL
+       ========================================================= */
+    .dual-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+    .clock-city {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .clock-time { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .clock-sep { color: var(--text-muted); opacity: 0.4; }
 
-        .modal-header {
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px;
-        }
-        
-        .modal-header h2 { margin: 0; color: #0d47a1; text-shadow: 0 1px 0 white; }
+    .school-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 22px;
+      align-items: start;
+    }
 
-        .close-modal-btn {
-            background: none; border: none; font-size: 1.5rem; color: #ef5350;
-            cursor: pointer; text-shadow: 0 1px 0 white; transition: transform 0.2s;
-        }
-        .close-modal-btn:hover { transform: scale(1.2); }
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
 
-        .journals-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px; overflow-y: auto; padding-right: 10px; flex-grow: 1;
-        }
+    .course-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+    .course-card:hover { border-color: var(--border-strong); }
 
-        .journal-card {
-            background: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(230,240,255,0.7));
-            border: 2px solid white; border-radius: 12px;
-            padding: 15px; text-align: center; position: relative;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15); transition: all 0.2s;
-            display: flex; flex-direction: column; align-items: center; gap: 10px;
-        }
+    .course-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .course-code {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .course-title {
+      font-size: 17px;
+      line-height: 1.3;
+      margin-top: 3px;
+    }
 
-        .journal-card:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(13, 71, 161, 0.2); }
+    .course-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-        .journal-card i { font-size: 2.5rem; color: #1565c0; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-        .journal-card a { text-decoration: none; color: var(--text-dark); font-weight: bold; font-size: 1.1rem; }
-        .journal-card a::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+    .dot-violet {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: #a78bfa;
+      display: inline-block;
+    }
 
-        .delete-journal {
-            position: absolute; top: 5px; right: 8px; z-index: 2;
-            background: rgba(239, 83, 80, 0.1); border: none; color: #ef5350;
-            border-radius: 50%; width: 25px; height: 25px; cursor: pointer; transition: 0.2s;
-            display: none; align-items: center; justify-content: center;
-        }
-        .journal-card:hover .delete-journal { display: flex; }
-        .delete-journal:hover { background: #ef5350; color: white; }
+    .course-custom-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
 
-        ::-webkit-scrollbar { width: 12px; }
-        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.3); border-radius: 10px;}
-        ::-webkit-scrollbar-thumb { 
-            background: linear-gradient(to right, #90caf9, #64b5f6);
-            border: 2px solid rgba(255,255,255,0.8);
-            border-radius: 10px; box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
-        }
+    .chip-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .chip-link:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background-color: var(--bg-surface-hover);
+    }
 
-        @media (max-width: 1024px) {
-            .main-content { display: flex; flex-direction: column; height: auto; overflow: visible; }
-            #sidebar-toggle-check:checked ~ .main-content { grid-template-columns: none; }
-            .col-embed, .col-grid { height: 400px; }
-            .col-sidebar { height: auto; }
-            .toggle-label { display: none; }
-            .sidebar-content {
-                opacity: 1; visibility: visible; transform: none;
-                display: grid; grid-template-columns: 1fr 1fr; height: auto;
-            }
-        }
-        @media (max-width: 600px) {
-            .top-nav { grid-template-columns: repeat(3, 1fr); height: auto; }
-            .col-grid { grid-template-columns: 1fr; height: auto; overflow: visible; }
-            .sidebar-content { grid-template-columns: 1fr; }
-        }
-    </style>
+    .school-right { display: flex; flex-direction: column; gap: 20px; }
+
+    .lib-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+    .lib-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .lib-btn.active {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .lib-form { display: flex; gap: 8px; }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .text-input:focus, .select-input:focus { border-color: var(--accent-border); }
+
+    .tier-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .tier-label.accent { color: var(--accent); }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .portal-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      min-width: 0;
+    }
+    .portal-tile span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .portal-tile:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .tier-divider {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .flex-wrap-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =========================================================
+       MODE 2: PROJECTS
+       ========================================================= */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .project-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .project-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+      transition: opacity 0.15s ease;
+    }
+    .status-pill:hover { opacity: 0.85; }
+    .st-live { background: rgba(52, 211, 153, 0.14); color: #34d399; border-color: rgba(52, 211, 153, 0.30); }
+    .st-indev { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border-color: rgba(56, 189, 248, 0.30); }
+    .st-localwp { background: rgba(167, 139, 250, 0.15); color: #a78bfa; border-color: rgba(167, 139, 250, 0.30); }
+    .st-concept { background: rgba(212, 163, 89, 0.15); color: #d4a359; border-color: rgba(212, 163, 89, 0.34); }
+
+    html[data-theme="light"] .st-live { background: rgba(5, 150, 105, 0.09); color: #047857; border-color: rgba(5, 150, 105, 0.25); }
+    html[data-theme="light"] .st-indev { background: rgba(2, 132, 199, 0.09); color: #0369a1; border-color: rgba(2, 132, 199, 0.25); }
+    html[data-theme="light"] .st-localwp { background: rgba(109, 40, 217, 0.08); color: #6d28d9; border-color: rgba(109, 40, 217, 0.24); }
+    html[data-theme="light"] .st-concept { background: rgba(166, 116, 40, 0.10); color: #92621a; border-color: rgba(166, 116, 40, 0.28); }
+
+    .focus-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      margin: 0 -8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      outline: none;
+      transition: all 0.15s ease;
+    }
+    .focus-input:hover {
+      background-color: var(--bg-page);
+      border-color: var(--border-subtle);
+    }
+    .focus-input:focus {
+      background-color: var(--bg-page);
+      border-color: var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .project-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .proj-link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.15s ease;
+    }
+    .proj-link-row:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+    .proj-link-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .proj-link-name { font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .proj-link-group { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+
+    .proj-del-btn {
+      opacity: 0;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 2px 4px;
+      transition: opacity 0.15s ease;
+    }
+    .proj-link-row:hover .proj-del-btn { opacity: 0.7; }
+    .proj-del-btn:hover { opacity: 1 !important; color: var(--text-primary); }
+
+    .project-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .dev-dock {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dev-dock-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       MODE 3: PERSONAL
+       ========================================================= */
+    .personal-top-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .tile-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .app-tile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 500;
+      min-width: 0;
+      transition: all 0.15s ease;
+    }
+    .app-tile span.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app-tile:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .split-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .split-col-right {
+      padding-left: 24px;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .news-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.15s ease;
+    }
+    .news-pill:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+    .news-pill a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .news-actions {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding-right: 8px;
+    }
+    .news-pill:hover .news-actions { display: inline-flex; }
+    .news-act-btn { font-size: 11px; color: var(--text-muted); padding: 2px; }
+    .news-act-btn:hover { color: var(--text-primary); }
+
+    /* Collapsed Drawer */
+    .drawer-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .drawer-toggle {
+      width: 100%;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+    .drawer-toggle:hover { background-color: var(--bg-surface-hover); }
+    .drawer-left { display: flex; align-items: center; gap: 10px; }
+    .drawer-chevron {
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.16s ease;
+      display: inline-block;
+    }
+    .drawer-chevron.open { transform: rotate(90deg); }
+    .count-badge {
+      font-size: 11px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .drawer-body {
+      padding: 14px 20px 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* =========================================================
+       FULL PRESENCE OVERLAY
+       ========================================================= */
+    .presence-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: var(--bg-page);
+      overflow-y: auto;
+    }
+
+    .presence-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: var(--bg-page);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .presence-header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .presence-body {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .presence-moduled-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .presence-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
+    }
+    .presence-row:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-subtle);
+    }
+
+    .bucket-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .b-proton { background: rgba(124, 92, 250, 0.14); color: #a78bfa; border-color: rgba(124, 92, 250, 0.28); }
+    .b-semi { background: rgba(56, 189, 248, 0.13); color: #38bdf8; border-color: rgba(56, 189, 248, 0.28); }
+    .b-socials { background: rgba(212, 163, 89, 0.14); color: #d4a359; border-color: rgba(212, 163, 89, 0.30); }
+    .b-uni { background: rgba(52, 211, 153, 0.13); color: #34d399; border-color: rgba(52, 211, 153, 0.28); }
+    .b-other { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border-color: rgba(148, 163, 184, 0.26); }
+
+    html[data-theme="light"] .b-proton { background: rgba(109, 40, 217, 0.08); color: #6d28d9; border-color: rgba(109, 40, 217, 0.22); }
+    html[data-theme="light"] .b-semi { background: rgba(2, 132, 199, 0.08); color: #0369a1; border-color: rgba(2, 132, 199, 0.22); }
+    html[data-theme="light"] .b-socials { background: rgba(166, 116, 40, 0.10); color: #92621a; border-color: rgba(166, 116, 40, 0.26); }
+    html[data-theme="light"] .b-uni { background: rgba(5, 150, 105, 0.08); color: #047857; border-color: rgba(5, 150, 105, 0.22); }
+    html[data-theme="light"] .b-other { background: rgba(71, 85, 105, 0.08); color: #475569; border-color: rgba(71, 85, 105, 0.22); }
+
+    .presence-table-wrap { overflow-x: auto; }
+    .presence-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .presence-table th {
+      padding: 11px 16px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      background-color: var(--bg-pill);
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 600;
+    }
+    .presence-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .presence-table tr:hover td { background-color: var(--bg-surface-hover); }
+
+    /* =========================================================
+       MODALS & QUICK JUMP
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--backdrop);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.top-aligned {
+      align-items: flex-start;
+      padding-top: 11vh;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cmd-box {
+      width: 100%;
+      max-width: 580px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+    .cmd-results {
+      max-height: 54vh;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cmd-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 0.1s ease;
+    }
+    .cmd-item:hover, .cmd-item.selected {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--accent-border);
+    }
+    .cmd-footer {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-pill);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 12px; color: var(--text-secondary); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 80;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================
+       RESPONSIVE BREAKPOINTS (< 980px & < 768px)
+       ========================================================= */
+    @media (max-width: 980px) {
+      .school-grid { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .personal-top-grid { grid-template-columns: 1fr; }
+      .presence-moduled-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 767px) {
+      .daily-rail {
+        position: sticky;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: auto;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 8px 12px;
+        gap: 10px;
+      }
+      .rail-list {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        width: auto;
+        flex: 1;
+      }
+      .rail-tooltip { display: none; }
+      .rail-footer {
+        flex-direction: row;
+        width: auto;
+        padding-top: 0;
+        padding-left: 10px;
+        border-top: none;
+        border-left: 1px solid var(--border-subtle);
+      }
+      .app-shell { margin-left: 0; }
+      .top-header { position: static; }
+      .header-inner, .utilities-inner, .main-content, .presence-body, .presence-header-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .courses-grid { grid-template-columns: 1fr; }
+      .split-two-col { grid-template-columns: 1fr; gap: 18px; }
+      .split-col-right { padding-left: 0; padding-top: 18px; border-left: none; border-top: 1px solid var(--border-subtle); }
+      .tile-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mode-key, .hide-sm { display: none; }
+    }
+  </style>
 </head>
 <body>
 
-    <input type="checkbox" id="sidebar-toggle-check" checked>
+  <!-- ==================== STATIC LEFT DAILY APP RAIL ==================== -->
+  <aside class="daily-rail" aria-label="Daily Apps">
+    <div id="daily-rail-list" class="rail-list"></div>
+    <div class="rail-footer">
+      <button id="add-daily-btn" class="rail-action-btn dashed" title="Add Daily App">+</button>
+      <button id="edit-daily-btn" class="rail-action-btn" title="Edit Daily Apps">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
+    </div>
+  </aside>
 
-    <div class="top-nav">
-        <a href="https://dalonline.dal.ca/" class="nav-btn"><i class="fa-solid fa-globe"></i><span class="nav-text">Dal Online</span></a>
-        <a href="https://www.novanet.ca/" class="nav-btn"><i class="fa-solid fa-book"></i><span class="nav-text">Novanet</span></a>
-        <a href="https://dal.brightspace.com/d2l/home" class="nav-btn"><i class="fa-solid fa-laptop-code"></i><span class="nav-text">Brightspace</span></a>
-        <a href="https://gemini.google.com/app/32ea1fb9df4eaa89" class="nav-btn"><i class="fa-solid fa-star"></i><span class="nav-text">Gemini</span></a>
-        <a href="https://scholar.google.com" class="nav-btn"><i class="fa-solid fa-graduation-cap"></i><span class="nav-text">Scholar</span></a>
-        <a href="https://uachieve.dal.ca/" class="nav-btn"><i class="fa-solid fa-chart-pie"></i><span class="nav-text">DARS</span></a>
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="app-shell">
+
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="header-inner">
+        <nav class="mode-switcher" aria-label="Workspace Modes">
+          <button class="mode-btn active" data-mode="school"><span>School</span><span class="mode-key">1</span></button>
+          <button class="mode-btn" data-mode="projects"><span>Projects</span><span class="mode-key">2</span></button>
+          <button class="mode-btn" data-mode="personal"><span>Personal</span><span class="mode-key">3</span></button>
+        </nav>
+
+        <div class="header-controls">
+          <button id="open-cmd-btn" class="btn" title="Quick Jump (/ or Cmd+K)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="hide-sm">Quick Jump</span>
+            <span class="kbd">/</span>
+          </button>
+
+          <button id="theme-toggle-btn" class="btn btn-icon" title="Toggle Light / Dark Theme">
+            <svg id="icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <button id="open-presence-btn" class="btn btn-accent">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Full Presence</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- UNOBTRUSIVE UTILITIES BAR -->
+    <div class="utilities-strip">
+      <div class="utilities-inner">
+        <div id="utilities-list" class="utilities-list"></div>
+        <button id="add-utility-btn" class="add-util-btn">+ Add bookmark</button>
+      </div>
     </div>
 
-    <div class="journals-container">
-        <button id="openJournalsBtn" class="journals-trigger-btn">
-            <i class="fa-solid fa-newspaper"></i> Open Journals & Publications
-        </button>
+    <!-- MAIN WORKSPACE -->
+    <main class="main-content">
+
+      <!-- ==================== MODE 1: SCHOOL ==================== -->
+      <section id="view-school" class="section-stack">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Winter 2027</p>
+            <h1 class="serif page-title">University of Glasgow</h1>
+          </div>
+
+          <div class="dual-clock" aria-label="Glasgow and Halifax Clocks">
+            <div><span class="clock-city">GLA</span><span id="clock-gla" class="mono clock-time">--:--</span></div>
+            <span class="clock-sep">·</span>
+            <div><span class="clock-city">HFX</span><span id="clock-hfx" class="mono clock-time">--:--</span></div>
+          </div>
+        </div>
+
+        <div class="school-grid">
+          <!-- 4 Winter 2027 Courses (2x2 Grid) -->
+          <div id="courses-grid" class="courses-grid"></div>
+
+          <!-- Right Column: Library Search + Two-Tier Academic Portals -->
+          <div class="school-right">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="serif card-title">Library Search</h2>
+                <a id="book-room-link" href="https://dal.libcal.com/reserve/spaces" target="_blank" rel="noopener" class="btn btn-sm">Book Room ↗</a>
+              </div>
+
+              <div class="lib-toggle">
+                <button type="button" class="lib-btn active" data-lib="dal">Dalhousie Novanet</button>
+                <button type="button" class="lib-btn" data-lib="uofg">UofG Library</button>
+              </div>
+
+              <form id="library-search-form" class="lib-form">
+                <input id="library-search-input" class="text-input" type="text" placeholder="Search Novanet catalogue, articles, books..." />
+                <button type="submit" class="btn btn-accent">Search</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="serif card-title">Academic Portals</h2>
+                <button id="add-portal-btn" class="btn btn-sm">+ Add link</button>
+              </div>
+
+              <div>
+                <p class="tier-label accent">Glasgow</p>
+                <div id="portals-glasgow" class="portal-grid"></div>
+              </div>
+
+              <div class="tier-divider">
+                <p class="tier-label">Dalhousie &amp; Core</p>
+                <div id="portals-dal" class="portal-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean Full-Width Research Strip -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="serif card-title">Research</h2>
+            <button id="add-research-btn" class="btn btn-sm">+ Add link</button>
+          </div>
+          <div id="research-list" class="flex-wrap-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODE 2: PROJECTS ==================== -->
+      <section id="view-projects" class="section-stack hidden">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Bird's-Eye View</p>
+            <h1 class="serif page-title">Projects</h1>
+          </div>
+          <button id="open-add-project-btn" class="btn btn-accent">+ Add Project</button>
+        </div>
+
+        <div id="projects-grid" class="projects-grid"></div>
+
+        <!-- Slim Bottom Dev Console Dock -->
+        <div class="dev-dock">
+          <div class="dev-dock-left">
+            <span class="tier-label" style="margin:0;">Dev Console</span>
+            <div id="dev-console-list" class="flex-wrap-list"></div>
+          </div>
+          <button id="add-dev-btn" class="btn btn-sm">+ Add</button>
+        </div>
+      </section>
+
+      <!-- ==================== MODE 3: PERSONAL ==================== -->
+      <section id="view-personal" class="section-stack hidden">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Daily Life</p>
+            <h1 class="serif page-title">Personal</h1>
+          </div>
+          <button id="personal-presence-link" class="btn btn-sm">Full Presence →</button>
+        </div>
+
+        <!-- Top Tier: Finance & Gov + Music & Audio -->
+        <div class="personal-top-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="serif card-title">Finance &amp; Gov</h2>
+              <button class="btn btn-sm" data-add-personal="finance">+ Add link</button>
+            </div>
+            <div id="personal-finance" class="tile-grid-3"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="serif card-title">Music &amp; Audio</h2>
+              <button class="btn btn-sm" data-add-personal="music">+ Add link</button>
+            </div>
+            <div id="personal-music" class="tile-grid-3"></div>
+          </div>
+        </div>
+
+        <!-- Middle Tier: Wide Split Card (Socials | Culture) -->
+        <div class="card">
+          <div class="split-two-col">
+            <div>
+              <div class="card-header">
+                <h2 class="serif card-title">Socials</h2>
+                <button class="btn btn-sm" data-add-personal="socials">+ Add link</button>
+              </div>
+              <div id="personal-socials" class="tile-grid-3"></div>
+            </div>
+
+            <div class="split-col-right">
+              <div class="card-header">
+                <h2 class="serif card-title">Culture</h2>
+                <button class="btn btn-sm" data-add-personal="culture">+ Add link</button>
+              </div>
+              <div id="personal-culture" class="tile-grid-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily News & Reading Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="serif card-title">Daily News &amp; Reading</h2>
+            <button id="add-news-btn" class="btn btn-sm">+ Add site</button>
+          </div>
+          <div id="daily-news-list" class="flex-wrap-list"></div>
+        </div>
+
+        <!-- Bottom Tier: Collapsed-by-Default Rewards & Utilities Drawer -->
+        <div class="drawer-card">
+          <button id="rewards-toggle-btn" class="drawer-toggle" type="button">
+            <div class="drawer-left">
+              <span id="rewards-chevron" class="drawer-chevron">▸</span>
+              <span class="serif" style="font-size:17px;">Rewards &amp; Utilities</span>
+              <span id="rewards-count" class="count-badge">7</span>
+            </div>
+            <span style="font-size:12px; color: var(--text-muted);">Click to expand</span>
+          </button>
+
+          <div id="rewards-drawer-body" class="drawer-body hidden">
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-sm" data-add-personal="rewards">+ Add link</button>
+            </div>
+            <div id="personal-rewards" class="rewards-grid"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== FULL PRESENCE OVERLAY ==================== -->
+  <div id="presence-overlay" class="presence-overlay hidden" role="dialog" aria-label="Full Digital Presence">
+    <div class="presence-header">
+      <div class="presence-header-inner">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button id="close-presence-btn" class="btn">← Back <span class="kbd">Esc</span></button>
+          <h2 class="serif" style="font-size:22px;">Full Digital Presence</h2>
+        </div>
+
+        <div class="header-controls" style="flex-wrap:wrap;">
+          <div class="mode-switcher">
+            <button id="presence-moduled-btn" class="mode-btn active">Moduled</button>
+            <button id="presence-list-btn" class="mode-btn">List</button>
+          </div>
+          <button id="open-add-account-btn" class="btn btn-accent">+ Add Account</button>
+          <button id="export-json-btn" class="btn">Export JSON</button>
+          <label class="btn" style="cursor:pointer;">
+            Import JSON
+            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="reset-defaults-btn" class="btn">Reset to Defaults</button>
+        </div>
+      </div>
     </div>
 
-    <div class="main-content">
-        <div class="col-embed aero-window">
-            <div class="bm-header">
-                <span><i class="fa-solid fa-bookmark" style="color:#42a5f5;"></i> Quick Links</span>
-            </div>
-            <div class="bm-list" id="bookmarkList"></div>
-            <form class="bm-form" id="bookmarkForm">
-                <input type="text" class="bm-input" id="bmTitle" placeholder="Name" required>
-                <input type="url" class="bm-input" id="bmUrl" placeholder="http://..." required>
-                <button type="submit" class="bm-add-btn"><i class="fa-solid fa-plus"></i></button>
-            </form>
+    <div class="presence-body">
+      <div class="card filter-bar">
+        <input id="presence-search" class="text-input" type="text" placeholder="Search all accounts by name, category, or email bucket..." />
+        <div id="bucket-filter-pills" class="filter-pills">
+          <span class="tier-label" style="margin:0 4px 0 0;">Email Bucket:</span>
+          <button class="btn btn-sm btn-accent" data-bucket="All">All</button>
+          <button class="btn btn-sm" data-bucket="Proton">Proton</button>
+          <button class="btn btn-sm" data-bucket="Semi-Important">Semi-Important</button>
+          <button class="btn btn-sm" data-bucket="Socials">Socials</button>
+          <button class="btn btn-sm" data-bucket="Uni">Uni</button>
+          <button class="btn btn-sm" data-bucket="Shared/Other">Shared/Other</button>
         </div>
+      </div>
 
-        <div class="col-grid">
-            <div class="grid-card card-poli2420">
-                <h3>POLI 2420</h3>
-                <div class="link-list">
-                    <a href="https://docs.google.com/document/d/1Y7NHaSP8pOeo7gE6ov3_HkKfetMx7KC19xrYkysm1Lg/edit?tab=t.cs9nlmfj25ik#heading=h.gs7eyjwoo9vd" target="_blank"><i class="fa-solid fa-pen-to-square"></i> Dashboard & Notes</a>
-                    <a href="https://dal.brightspace.com/d2l/home/418648" target="_blank"><i class="fa-solid fa-school"></i> Brightspace Page</a>
-                    <a href="https://dal.brightspace.com/d2l/le/content/418648/Home" target="_blank"><i class="fa-solid fa-file-pdf"></i> Syllabus</a>
-                    <a href="https://drive.google.com/drive/folders/1hx0lUc_v0DFeTrxGCQyXi73dn4GLzc9X?usp=drive_link" target="_blank"><i class="fa-brands fa-google-drive"></i> Drive Folder</a>
-                </div>
-            </div>
-            <div class="grid-card card-poli2530">
-                <h3>POLI 2530</h3>
-                <div class="link-list">
-                    <a href="https://docs.google.com/document/d/19uhFYfzfAbZWZ0W1jTzB-603NPb2X68LvpmKlzYIei4/edit?tab=t.cs9nlmfj25ik#heading=h.er31syt26xox" target="_blank"><i class="fa-solid fa-pen-to-square"></i> Dashboard & Notes</a>
-                    <a href="https://dal.brightspace.com/d2l/home/414111" target="_blank"><i class="fa-solid fa-school"></i> Brightspace Page</a>
-                    <a href="https://dal.brightspace.com/d2l/le/content/414111/viewContent/5303791/View" target="_blank"><i class="fa-solid fa-file-pdf"></i> Syllabus</a>
-                    <a href="https://drive.google.com/drive/folders/1GLlEdntpwqDYNoCOb9FGZCfxtfOz-vl5?usp=drive_link" target="_blank"><i class="fa-brands fa-google-drive"></i> Drive Folder</a>
-                </div>
-            </div>
-            <div class="grid-card card-poli2302">
-                <h3>POLI 2302</h3>
-                <div class="link-list">
-                    <a href="https://docs.google.com/document/d/1cTfWAftgrQF1YanzU6olXQieineCZTsnGBczwZwtxjA/edit?tab=t.cs9nlmfj25ik" target="_blank"><i class="fa-solid fa-pen-to-square"></i> Dashboard & Notes</a>
-                    <a href="https://dal.brightspace.com/d2l/home/412595" target="_blank"><i class="fa-solid fa-school"></i> Brightspace Page</a>
-                    <a href="https://dal.brightspace.com/d2l/le/content/412595/viewContent/5285839/View" target="_blank"><i class="fa-solid fa-file-pdf"></i> Syllabus</a>
-                    <a href="https://drive.google.com/drive/folders/1oJ1wFEBmyoJ58GZZq-1wEt5cvYdfJJue?usp=drive_link" target="_blank"><i class="fa-brands fa-google-drive"></i> Drive Folder</a>
-                </div>
-            </div>
-            <div class="grid-card card-sust2001">
-                <h3>SUST 2001</h3>
-                <div class="link-list">
-                    <a href="https://docs.google.com/document/d/1vwCPuoMz-TOYW4R7B-Y2mGk4FUqKxoxBngUNrjBVdwI/edit?tab=t.0#heading=h.gauqp5ru540u" target="_blank"><i class="fa-solid fa-pen-to-square"></i> Dashboard & Notes</a>
-                    <a href="https://dal.brightspace.com/d2l/home/416292" target="_blank"><i class="fa-solid fa-school"></i> Brightspace Page</a>
-                    <a href="https://dal.brightspace.com/d2l/le/content/416292/viewContent/5276921/View" target="_blank"><i class="fa-solid fa-file-pdf"></i> Syllabus</a>
-                    <a href="https://drive.google.com/drive/folders/1DI8tPV0LRzQL49DJaNoTU7RnbU07Qmc1?usp=drive_link" target="_blank"><i class="fa-brands fa-google-drive"></i> Drive Folder</a>
-                </div>
-            </div>
-        </div>
+      <div id="presence-moduled-container" class="presence-moduled-grid"></div>
 
-        <div class="col-sidebar">
-            <label for="sidebar-toggle-check" class="toggle-label"></label>
-            <div class="sidebar-content aero-window">
-                <a href="https://www.instagram.com/" target="_blank" class="personal-btn"><i class="fa-brands fa-instagram" style="color:#e1306c"></i> <span>Instagram</span></a>
-                <a href="https://linkedin.com" target="_blank" class="personal-btn"><i class="fa-brands fa-linkedin" style="color:#0077b5"></i> <span>LinkedIn</span></a>
-                <a href="https://quadrus.univeriscloud.com/account/portfolio" target="_blank" class="personal-btn"><i class="fa-solid fa-chart-line" style="color:#27ae60"></i> <span>Quadrus</span></a>
-                <a href="https://my.wealthsimple.com/app/home" target="_blank" class="personal-btn"><i class="fa-solid fa-coins" style="color:#f39c12"></i> <span>Wealthsimple</span></a>
-                <a href="https://pinterest.com" target="_blank" class="personal-btn"><i class="fa-brands fa-pinterest" style="color:#e60023"></i> <span>Pinterest</span></a>
-                <a href="https://facebook.com" target="_blank" class="personal-btn"><i class="fa-brands fa-facebook" style="color:#7198ed"></i> <span>Facebook</span></a>
-            </div>
+      <div id="presence-list-container" class="card hidden" style="padding:0; overflow:hidden;">
+        <div class="presence-table-wrap">
+          <table class="presence-table">
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Category</th>
+                <th>Email Bucket</th>
+                <th>Platform</th>
+              </tr>
+            </thead>
+            <tbody id="presence-table-body"></tbody>
+          </table>
         </div>
+      </div>
     </div>
+  </div>
 
-    <div class="modal-overlay" id="journalModal">
-        <div class="modal-content aero-window">
-            <div class="modal-header">
-                <h2><i class="fa-solid fa-book-open-reader"></i> Reading List</h2>
-                <button class="close-modal-btn" id="closeJournalsBtn"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            
-            <div class="journals-grid" id="journalsGrid">
-                </div>
-
-            <form class="bm-form" id="journalForm">
-                <input type="text" class="bm-input" id="journalTitle" placeholder="Publication Name" required>
-                <input type="url" class="bm-input" id="journalUrl" placeholder="https://..." required>
-                <button type="submit" class="bm-add-btn"><i class="fa-solid fa-plus"></i></button>
-            </form>
-        </div>
+  <!-- ==================== QUICK JUMP MODAL ==================== -->
+  <div id="cmd-modal" class="modal-backdrop top-aligned hidden" role="dialog" aria-label="Quick Jump">
+    <div class="cmd-box">
+      <div class="cmd-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted); flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="Jump to any tab, course, project, news site, or account..." autocomplete="off" />
+        <span class="kbd">Esc</span>
+      </div>
+      <div id="cmd-results" class="cmd-results"></div>
+      <div class="cmd-footer">
+        <span>↑↓ Navigate · Enter Open</span>
+        <span>All tabs, custom links &amp; Full Presence</span>
+      </div>
     </div>
+  </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            
-            // --- Bookmarks Logic ---
-            const bmList = document.getElementById('bookmarkList');
-            const bmForm = document.getElementById('bookmarkForm');
-            const bmTitleInput = document.getElementById('bmTitle');
-            const bmUrlInput = document.getElementById('bmUrl');
-            const bmDefaults = [
-                { title: 'University Email', url: 'https://outlook.office.com/' }, 
-                { title: 'Google Drive', url: 'https://drive.google.com/' }
-            ];
-            
-            let bookmarks = [];
-            try {
-                bookmarks = JSON.parse(localStorage.getItem('dalBookmarks')) || bmDefaults;
-            } catch (e) {
-                bookmarks = bmDefaults;
-            }
+  <!-- ==================== ADD / EDIT LINK MODAL ==================== -->
+  <div id="link-modal" class="modal-backdrop hidden" role="dialog" aria-label="Add or Edit Link">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 id="link-modal-title" class="serif" style="font-size:20px;">Add Link</h3>
+        <button data-close-modal="link-modal" style="color:var(--text-muted); font-size:16px;">✕</button>
+      </div>
+      <form id="link-modal-form" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="form-field">
+          <label class="form-label">Name</label>
+          <input name="name" class="text-input" type="text" required placeholder="e.g. Reading List" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">URL</label>
+          <input name="url" class="text-input" type="text" required placeholder="https://... or obsidian://..." />
+        </div>
+        <div id="link-modal-extra" class="form-field hidden">
+          <label id="link-modal-extra-label" class="form-label">Group</label>
+          <select name="extra" id="link-modal-extra-select" class="select-input"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="link-modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-            function renderBookmarks() {
-                bmList.innerHTML = '';
-                bookmarks.forEach((bm, index) => {
-                    const item = document.createElement('div');
-                    item.className = 'bm-item';
-                    item.innerHTML = `<a href="${bm.url}" target="_blank" class="bm-link"><div class="bm-icon-circle"><i class="fa-solid fa-link"></i></div>${bm.title}</a><button class="bm-delete" data-index="${index}"><i class="fa-solid fa-xmark"></i></button>`;
-                    bmList.appendChild(item);
-                });
-                document.querySelectorAll('.bm-delete').forEach(btn => btn.addEventListener('click', (e) => {
-                    bookmarks.splice(e.currentTarget.getAttribute('data-index'), 1);
-                    localStorage.setItem('dalBookmarks', JSON.stringify(bookmarks));
-                    renderBookmarks();
-                }));
-            }
-            
-            bmForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                bookmarks.push({ title: bmTitleInput.value, url: bmUrlInput.value });
-                localStorage.setItem('dalBookmarks', JSON.stringify(bookmarks));
-                bmTitleInput.value = ''; bmUrlInput.value = '';
-                renderBookmarks();
-            });
-            renderBookmarks();
+  <!-- ==================== EDIT COURSE MODAL ==================== -->
+  <div id="course-modal" class="modal-backdrop hidden" role="dialog" aria-label="Edit Course">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 class="serif" style="font-size:20px;">Edit Course</h3>
+        <button data-close-modal="course-modal" style="color:var(--text-muted); font-size:16px;">✕</button>
+      </div>
+      <form id="course-modal-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" name="index" />
+        <div class="form-row-2">
+          <div class="form-field">
+            <label class="form-label">Course Code</label>
+            <input name="code" class="text-input" type="text" required />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Course Title</label>
+            <input name="title" class="text-input" type="text" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Obsidian URI</label>
+          <input name="obsidianUrl" class="text-input mono" type="text" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Moodle URL</label>
+          <input name="moodleUrl" class="text-input mono" type="text" required />
+        </div>
+        <div id="course-custom-links-wrap" class="form-field hidden">
+          <label class="form-label">Custom Links (click ✕ to remove)</label>
+          <div id="course-custom-links-list" class="flex-wrap-list"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="course-modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-            // --- Journals Modal Logic ---
-            const openBtn = document.getElementById('openJournalsBtn');
-            const closeBtn = document.getElementById('closeJournalsBtn');
-            const modal = document.getElementById('journalModal');
-            
-            if (openBtn && modal) {
-                openBtn.addEventListener('click', () => {
-                    modal.classList.add('active');
-                });
-            }
+  <!-- ==================== ADD / EDIT PROJECT MODAL ==================== -->
+  <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-label="Add or Edit Project">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 id="project-modal-title" class="serif" style="font-size:20px;">Add Project</h3>
+        <button data-close-modal="project-modal" style="color:var(--text-muted); font-size:16px;">✕</button>
+      </div>
+      <form id="project-modal-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" name="index" value="-1" />
+        <div class="form-field">
+          <label class="form-label">Project Name</label>
+          <input name="name" class="text-input" type="text" required placeholder="e.g. Civic Archive" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Status</label>
+          <select name="status" class="select-input">
+            <option value="Live">Live</option>
+            <option value="In Dev">In Dev</option>
+            <option value="Local WP">Local WP</option>
+            <option value="Concept">Concept</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Current Focus (1-line note)</label>
+          <input name="focus" class="text-input" type="text" placeholder="Short summary of current work..." />
+        </div>
+        <div id="project-first-url-wrap" class="form-field">
+          <label class="form-label">Primary URL (optional)</label>
+          <input name="primaryUrl" class="text-input" type="text" placeholder="https://..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="project-modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-            if (closeBtn && modal) {
-                closeBtn.addEventListener('click', () => {
-                    modal.classList.remove('active');
-                });
-            }
-            
-            if (modal) {
-                modal.addEventListener('click', (e) => {
-                    if(e.target === modal) modal.classList.remove('active');
-                });
-            }
+  <!-- ==================== ADD ACCOUNT MODAL ==================== -->
+  <div id="account-modal" class="modal-backdrop hidden" role="dialog" aria-label="Add Account">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 class="serif" style="font-size:20px;">Add Account</h3>
+        <button data-close-modal="account-modal" style="color:var(--text-muted); font-size:16px;">✕</button>
+      </div>
+      <form id="account-modal-form" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="form-field">
+          <label class="form-label">Account Name</label>
+          <input name="name" class="text-input" type="text" required placeholder="e.g. Fastmail" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label class="form-label">Category</label>
+            <select name="category" class="select-input">
+              <option>Core Identity &amp; Security</option>
+              <option>Finance, Gov &amp; Health</option>
+              <option>University &amp; Academic</option>
+              <option>Dev &amp; Projects</option>
+              <option>Music &amp; Audio</option>
+              <option>Media, Culture &amp; Gaming</option>
+              <option>Socials, Comms &amp; AI</option>
+              <option>Rewards &amp; Points</option>
+              <option>Daily Life &amp; Utilities</option>
+              <option>Family-Shared</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Email Bucket</label>
+            <select name="bucket" class="select-input">
+              <option>Proton</option>
+              <option>Semi-Important</option>
+              <option>Socials</option>
+              <option>Uni</option>
+              <option>Shared/Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label class="form-label">Platform</label>
+            <select name="platform" class="select-input">
+              <option>Web</option>
+              <option>Web &amp; iOS</option>
+              <option>iOS App</option>
+              <option>Desktop</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">URL (optional)</label>
+            <input name="url" class="text-input" type="text" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="account-modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-            // --- Journals Data Logic ---
-            const jGrid = document.getElementById('journalsGrid');
-            const jForm = document.getElementById('journalForm');
-            const jTitleInput = document.getElementById('journalTitle');
-            const jUrlInput = document.getElementById('journalUrl');
-            
-            const journalDefaults = [
-                { title: 'Foreign Affairs', url: 'https://www.foreignaffairs.com/' },
-                { title: 'Foreign Policy', url: 'https://foreignpolicy.com/' },
-                { title: 'International Security', url: 'https://direct.mit.edu/isec' },
-                { title: 'The Economist', url: 'https://www.economist.com/' }
-            ];
-            
-            let journals = [];
-            try {
-                journals = JSON.parse(localStorage.getItem('dalJournals')) || journalDefaults;
-            } catch (e) {
-                journals = journalDefaults;
-            }
+  <!-- TOAST -->
+  <div id="toast" class="toast">Saved</div>
 
-            function renderJournals() {
-                jGrid.innerHTML = '';
-                journals.forEach((journal, index) => {
-                    const card = document.createElement('div');
-                    card.className = 'journal-card';
-                    card.innerHTML = `
-                        <button class="delete-journal" data-index="${index}"><i class="fa-solid fa-xmark" style="font-size: 1rem; text-shadow:none;"></i></button>
-                        <i class="fa-solid fa-book-journal-whills"></i>
-                        <a href="${journal.url}" target="_blank">${journal.title}</a>
-                    `;
-                    jGrid.appendChild(card);
-                });
-                document.querySelectorAll('.delete-journal').forEach(btn => btn.addEventListener('click', (e) => {
-                    journals.splice(e.currentTarget.getAttribute('data-index'), 1);
-                    localStorage.setItem('dalJournals', JSON.stringify(journals));
-                    renderJournals();
-                }));
-            }
+  <script>
+    (function () {
+      'use strict';
 
-            if (jForm) {
-                jForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    journals.push({ title: jTitleInput.value, url: jUrlInput.value });
-                    localStorage.setItem('dalJournals', JSON.stringify(journals));
-                    jTitleInput.value = ''; jUrlInput.value = '';
-                    renderJournals();
-                });
+      const STORAGE_KEY = 'presence_dashboard_v3';
+      const THEME_KEY = 'presence_dashboard_v3_theme';
+      const PROJECT_STATUSES = ['Live', 'In Dev', 'Local WP', 'Concept'];
+
+      /* =========================================================
+         DEFAULT DATA
+         ========================================================= */
+      function getDefaultData() {
+        return {
+          dailyApps: [
+            { name: 'Spotify', url: 'https://open.spotify.com' },
+            { name: 'YouTube', url: 'https://www.youtube.com' },
+            { name: 'Pinterest', url: 'https://ca.pinterest.com' },
+            { name: 'Fable', url: 'https://fable.co' },
+            { name: 'RYM', url: 'https://rateyourmusic.com' },
+            { name: 'Letterboxd', url: 'https://letterboxd.com' },
+            { name: 'Instagram', url: 'https://www.instagram.com' },
+            { name: 'Facebook', url: 'https://www.facebook.com' }
+          ],
+          utilities: [
+            { name: 'Proton Mail', url: 'https://mail.proton.me' },
+            { name: 'Outlook', url: 'https://outlook.office.com/mail' },
+            { name: 'Term Tracker', url: 'https://docs.google.com/spreadsheets' },
+            { name: 'Grade Calculator', url: 'https://docs.google.com/spreadsheets' },
+            { name: 'Gemini', url: 'https://gemini.google.com' }
+          ],
+          courses: [
+            {
+              code: 'POLITIC4010',
+              title: 'Issues in International Relations',
+              obsidianUrl: 'obsidian://open?vault=University&file=Winter%202027/POLITIC4010',
+              moodleUrl: 'https://moodle.gla.ac.uk',
+              customLinks: []
+            },
+            {
+              code: 'POLITIC4124',
+              title: 'Chinese Politics',
+              obsidianUrl: 'obsidian://open?vault=University&file=Winter%202027/POLITIC4124',
+              moodleUrl: 'https://moodle.gla.ac.uk',
+              customLinks: []
+            },
+            {
+              code: 'SPS4009',
+              title: 'Socialism: A Global History',
+              obsidianUrl: 'obsidian://open?vault=University&file=Winter%202027/SPS4009',
+              moodleUrl: 'https://moodle.gla.ac.uk',
+              customLinks: []
+            },
+            {
+              code: 'SPS4012',
+              title: 'Course 4',
+              obsidianUrl: 'obsidian://open?vault=University&file=Winter%202027/SPS4012',
+              moodleUrl: 'https://moodle.gla.ac.uk',
+              customLinks: []
             }
-            
-            renderJournals();
+          ],
+          portals: {
+            glasgow: [
+              { name: 'MyCampus', url: 'https://uogapply.mycampus.gla.ac.uk' },
+              { name: 'Moodle', url: 'https://moodle.gla.ac.uk' },
+              { name: 'UofG Outlook', url: 'https://outlook.office.com/mail' },
+              { name: 'Accommodation', url: 'https://www.gla.ac.uk/undergraduate/accommodation' }
+            ],
+            dal: [
+              { name: 'DalOnline', url: 'https://dalonline.dal.ca' },
+              { name: 'Dal Outlook', url: 'https://outlook.office.com/mail' },
+              { name: 'Brightspace', url: 'https://dal.brightspace.com' },
+              { name: 'MyCreds', url: 'https://learner.mycreds.ca' },
+              { name: 'Term Tracker', url: 'https://docs.google.com/spreadsheets' },
+              { name: 'Grade Calc', url: 'https://docs.google.com/spreadsheets' }
+            ]
+          },
+          researchLinks: [
+            { name: 'Zotero', url: 'https://www.zotero.org' },
+            { name: 'Foreign Affairs', url: 'https://www.foreignaffairs.com' },
+            { name: 'Sage Journals', url: 'https://journals.sagepub.com' },
+            { name: 'Canada Commons', url: 'https://canadacommons.ca' },
+            { name: 'JSTOR', url: 'https://www.jstor.org' },
+            { name: 'Google Scholar', url: 'https://scholar.google.com' }
+          ],
+          projects: [
+            {
+              name: 'Maritime Collective Institute',
+              status: 'Concept',
+              focus: 'Regional civic & cultural umbrella; participatory democracy concepts',
+              links: [
+                { group: 'Live', name: 'Live Site', url: 'https://maritimecollective.ca' },
+                { group: 'Admin', name: 'Admin', url: 'https://mail.google.com' },
+                { group: 'Obsidian', name: 'Obsidian Hub', url: 'obsidian://open?vault=Projects&file=MCI' }
+              ]
+            },
+            {
+              name: 'HarvestNS',
+              status: 'Live',
+              focus: 'Zero-commission Nova Scotia local food platform & iOS app',
+              links: [
+                { group: 'Live', name: 'Live Site', url: 'https://app.harvest.maritimecollective.ca' },
+                { group: 'Store', name: 'App Store Connect', url: 'https://appstoreconnect.apple.com' },
+                { group: 'Local Dev', name: 'Local Dev', url: 'http://localhost:3000' },
+                { group: 'Obsidian', name: 'Obsidian Hub', url: 'obsidian://open?vault=Projects&file=HarvestNS' }
+              ]
+            },
+            {
+              name: 'The Trawl',
+              status: 'Local WP',
+              focus: 'Maritime cultural archive & custom WordPress directory',
+              links: [
+                { group: 'Local Dev', name: 'Local Dev', url: 'http://localhost:10004' },
+                { group: 'Admin', name: 'WP Admin', url: 'https://trawl.maritimecollective.ca/wp-admin' },
+                { group: 'Obsidian', name: 'Obsidian Hub', url: 'obsidian://open?vault=Projects&file=The%20Trawl' }
+              ]
+            }
+          ],
+          devConsole: [
+            { name: 'GitHub', url: 'https://github.com' },
+            { name: 'Cloudflare', url: 'https://dash.cloudflare.com' },
+            { name: 'Expo', url: 'https://expo.dev' },
+            { name: 'Brevo', url: 'https://login.brevo.com' },
+            { name: 'Oracle Cloud', url: 'https://cloud.oracle.com' },
+            { name: 'Canva', url: 'https://www.canva.com' },
+            { name: 'Linktree', url: 'https://linktr.ee' }
+          ],
+          personal: {
+            finance: [
+              { name: 'TD Bank', url: 'https://authentication.td.com' },
+              { name: 'Wealthsimple', url: 'https://my.wealthsimple.com' },
+              { name: 'Quadrus', url: 'https://quadrus.univeriscloud.com' },
+              { name: 'Payworks', url: 'https://login.payworks.ca' },
+              { name: 'CRA', url: 'https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html' },
+              { name: 'MyNSid', url: 'https://mynsid.novascotia.ca' }
+            ],
+            music: [
+              { name: 'Spotify', url: 'https://open.spotify.com' },
+              { name: 'Spotify for Artists', url: 'https://artists.spotify.com' },
+              { name: 'Bandcamp', url: 'https://bandcamp.com' },
+              { name: 'Discogs', url: 'https://www.discogs.com' },
+              { name: 'The Session', url: 'https://thesession.org' },
+              { name: 'MuseScore', url: 'https://musescore.com' },
+              { name: 'CD Baby', url: 'https://auth.cdbaby.com' },
+              { name: 'ECMA', url: 'https://ecma.awardstage.com' },
+              { name: 'Music NS', url: 'https://musicnovascotia.ca' }
+            ],
+            socials: [
+              { name: 'Instagram', url: 'https://www.instagram.com' },
+              { name: 'Facebook', url: 'https://www.facebook.com' },
+              { name: 'Discord', url: 'https://discord.com/app' },
+              { name: 'LinkedIn', url: 'https://www.linkedin.com' },
+              { name: 'Snapchat', url: 'https://web.snapchat.com' }
+            ],
+            culture: [
+              { name: 'Letterboxd', url: 'https://letterboxd.com' },
+              { name: 'Fable', url: 'https://fable.co' },
+              { name: 'Rate Your Music', url: 'https://rateyourmusic.com' },
+              { name: 'Pinterest', url: 'https://ca.pinterest.com' },
+              { name: 'YouTube', url: 'https://www.youtube.com' }
+            ],
+            rewards: [
+              { name: 'Air Miles', url: 'https://auth.airmiles.ca' },
+              { name: 'Scene+', url: 'https://www.sceneplus.ca' },
+              { name: 'Cineplex', url: 'https://www.cineplex.com' },
+              { name: 'Tim Hortons', url: 'https://www.timhortons.ca' },
+              { name: "Wendy's", url: 'https://www.wendys.com/en-ca' },
+              { name: 'ViewPoint', url: 'https://www.viewpoint.ca' },
+              { name: 'Ancestry', url: 'https://www.ancestry.ca' }
+            ]
+          },
+          dailyNews: [
+            { name: 'Foreign Affairs', url: 'https://www.foreignaffairs.com' },
+            { name: 'CBC News', url: 'https://www.cbc.ca/news' },
+            { name: 'BBC News', url: 'https://www.bbc.com/news' },
+            { name: 'The Globe and Mail', url: 'https://www.theglobeandmail.com' },
+            { name: 'The Guardian', url: 'https://www.theguardian.com' },
+            { name: 'Halifax Examiner', url: 'https://www.halifaxexaminer.ca' }
+          ],
+          accounts: [
+            // Core Identity & Security
+            { name: 'Apple Account', category: 'Core Identity & Security', bucket: 'Proton', platform: 'Web & iOS', url: 'https://appleid.apple.com' },
+            { name: 'Proton Mail', category: 'Core Identity & Security', bucket: 'Proton', platform: 'Web & iOS', url: 'https://mail.proton.me' },
+            { name: 'Proton Authenticator', category: 'Core Identity & Security', bucket: 'Proton', platform: 'iOS App', url: '' },
+            { name: 'Microsoft Authenticator', category: 'Core Identity & Security', bucket: 'Uni', platform: 'iOS App', url: '' },
+            { name: 'Firefox', category: 'Core Identity & Security', bucket: 'Proton', platform: 'Web & iOS', url: 'https://accounts.firefox.com' },
+            { name: 'Outlook', category: 'Core Identity & Security', bucket: 'Uni', platform: 'Web & iOS', url: 'https://outlook.office.com' },
+            { name: 'NextDNS', category: 'Core Identity & Security', bucket: 'Proton', platform: 'Web & iOS', url: 'https://my.nextdns.io' },
+            { name: 'Personal Gmail', category: 'Core Identity & Security', bucket: 'Shared/Other', platform: 'Web', url: 'https://mail.google.com' },
+            { name: 'MCI Google', category: 'Core Identity & Security', bucket: 'Shared/Other', platform: 'Web', url: 'https://mail.google.com' },
+            { name: 'Microsoft Personal', category: 'Core Identity & Security', bucket: 'Semi-Important', platform: 'Web', url: 'https://account.microsoft.com' },
+
+            // Finance, Gov & Health
+            { name: 'TD Bank', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web & iOS', url: 'https://authentication.td.com' },
+            { name: 'Wealthsimple', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web & iOS', url: 'https://my.wealthsimple.com' },
+            { name: 'Quadrus', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web', url: 'https://quadrus.univeriscloud.com' },
+            { name: 'Payworks', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web', url: 'https://login.payworks.ca' },
+            { name: 'CRA', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web', url: 'https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html' },
+            { name: 'MyNSid', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web', url: 'https://mynsid.novascotia.ca' },
+            { name: 'NS Student Assistance', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web', url: 'https://lae.novascotia.ca' },
+            { name: 'GC Jobs', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web', url: 'https://psjobs-emploisfp.psc-cfp.gc.ca' },
+            { name: 'Coastal Sports', category: 'Finance, Gov & Health', bucket: 'Proton', platform: 'Web', url: 'https://coastalsportsandwellness.janeapp.com' },
+
+            // University & Academic
+            { name: 'UofG MyCampus', category: 'University & Academic', bucket: 'Uni', platform: 'Web', url: 'https://uogapply.mycampus.gla.ac.uk' },
+            { name: 'UofG Moodle', category: 'University & Academic', bucket: 'Uni', platform: 'Web', url: 'https://moodle.gla.ac.uk' },
+            { name: 'UofG Accommodation', category: 'University & Academic', bucket: 'Uni', platform: 'Web', url: 'https://www.gla.ac.uk/undergraduate/accommodation' },
+            { name: 'DalOnline', category: 'University & Academic', bucket: 'Uni', platform: 'Web', url: 'https://dalonline.dal.ca' },
+            { name: 'Brightspace', category: 'University & Academic', bucket: 'Uni', platform: 'Web', url: 'https://dal.brightspace.com' },
+            { name: 'Dal Libraries / Novanet', category: 'University & Academic', bucket: 'Uni', platform: 'Web', url: 'https://libraries.dal.ca' },
+            { name: 'Zotero', category: 'University & Academic', bucket: 'Proton', platform: 'Desktop & Web', url: 'https://www.zotero.org' },
+            { name: 'MyCreds', category: 'University & Academic', bucket: 'Proton', platform: 'Web', url: 'https://learner.mycreds.ca' },
+            { name: 'International SOS', category: 'University & Academic', bucket: 'Uni', platform: 'Web', url: 'https://www.internationalsos.com' },
+            { name: 'Foreign Affairs', category: 'University & Academic', bucket: 'Uni', platform: 'Web & iOS', url: 'https://www.foreignaffairs.com' },
+            { name: 'JSTOR', category: 'University & Academic', bucket: 'Uni', platform: 'Web', url: 'https://www.jstor.org' },
+            { name: 'Obsidian', category: 'University & Academic', bucket: 'Proton', platform: 'Desktop', url: 'obsidian://open' },
+
+            // Dev & Projects
+            { name: 'GitHub', category: 'Dev & Projects', bucket: 'Proton', platform: 'Web', url: 'https://github.com' },
+            { name: 'Cloudflare', category: 'Dev & Projects', bucket: 'Proton', platform: 'Web', url: 'https://dash.cloudflare.com' },
+            { name: 'Expo', category: 'Dev & Projects', bucket: 'Proton', platform: 'Web', url: 'https://expo.dev' },
+            { name: 'Brevo', category: 'Dev & Projects', bucket: 'Proton', platform: 'Web', url: 'https://login.brevo.com' },
+            { name: 'Oracle Cloud', category: 'Dev & Projects', bucket: 'Shared/Other', platform: 'Web', url: 'https://cloud.oracle.com' },
+            { name: 'HarvestNS', category: 'Dev & Projects', bucket: 'Proton', platform: 'Web & iOS', url: 'https://app.harvest.maritimecollective.ca' },
+            { name: 'The Trawl', category: 'Dev & Projects', bucket: 'Proton', platform: 'Web', url: 'https://trawl.maritimecollective.ca' },
+            { name: 'Maritime Collective Institute', category: 'Dev & Projects', bucket: 'Proton', platform: 'Web', url: 'https://maritimecollective.ca' },
+            { name: 'Canva', category: 'Dev & Projects', bucket: 'Socials', platform: 'Web', url: 'https://www.canva.com' },
+            { name: 'Linktree', category: 'Dev & Projects', bucket: 'Proton', platform: 'Web', url: 'https://linktr.ee' },
+
+            // Music & Audio
+            { name: 'Spotify', category: 'Music & Audio', bucket: 'Socials', platform: 'Web & iOS', url: 'https://open.spotify.com' },
+            { name: 'Spotify for Artists', category: 'Music & Audio', bucket: 'Socials', platform: 'Web', url: 'https://artists.spotify.com' },
+            { name: 'Bandcamp', category: 'Music & Audio', bucket: 'Semi-Important', platform: 'Web', url: 'https://bandcamp.com' },
+            { name: 'Discogs', category: 'Music & Audio', bucket: 'Proton', platform: 'Web & iOS', url: 'https://www.discogs.com' },
+            { name: 'The Session', category: 'Music & Audio', bucket: 'Socials', platform: 'Web', url: 'https://thesession.org' },
+            { name: 'MuseScore', category: 'Music & Audio', bucket: 'Socials', platform: 'Web', url: 'https://musescore.com' },
+            { name: 'CD Baby', category: 'Music & Audio', bucket: 'Proton', platform: 'Web', url: 'https://auth.cdbaby.com' },
+            { name: 'ECMA', category: 'Music & Audio', bucket: 'Proton', platform: 'Web', url: 'https://ecma.awardstage.com' },
+            { name: 'Music NS', category: 'Music & Audio', bucket: 'Proton', platform: 'Web', url: 'https://musicnovascotia.ca' },
+
+            // Media, Culture & Gaming
+            { name: 'Letterboxd', category: 'Media, Culture & Gaming', bucket: 'Socials', platform: 'Web & iOS', url: 'https://letterboxd.com' },
+            { name: 'Fable', category: 'Media, Culture & Gaming', bucket: 'Socials', platform: 'Web & iOS', url: 'https://fable.co' },
+            { name: 'Rate Your Music', category: 'Media, Culture & Gaming', bucket: 'Socials', platform: 'Web', url: 'https://rateyourmusic.com' },
+            { name: 'Pinterest', category: 'Media, Culture & Gaming', bucket: 'Socials', platform: 'Web', url: 'https://ca.pinterest.com' },
+            { name: 'YouTube', category: 'Media, Culture & Gaming', bucket: 'Shared/Other', platform: 'Web & iOS', url: 'https://www.youtube.com' },
+            { name: 'Trailer Park Boys+', category: 'Media, Culture & Gaming', bucket: 'Socials', platform: 'Web', url: 'https://trailerparkboysplus.com' },
+            { name: 'Stremio', category: 'Media, Culture & Gaming', bucket: 'Shared/Other', platform: 'Desktop & Web', url: 'https://web.stremio.com' },
+            { name: 'BookPlayer', category: 'Media, Culture & Gaming', bucket: 'Proton', platform: 'iOS App', url: '' },
+            { name: 'Nintendo', category: 'Media, Culture & Gaming', bucket: 'Socials', platform: 'Web', url: 'https://accounts.nintendo.com' },
+            { name: 'Minecraft', category: 'Media, Culture & Gaming', bucket: 'Semi-Important', platform: 'Desktop', url: 'https://www.minecraft.net' },
+
+            // Socials, Comms & AI
+            { name: 'Instagram', category: 'Socials, Comms & AI', bucket: 'Socials', platform: 'Web & iOS', url: 'https://www.instagram.com' },
+            { name: 'Facebook', category: 'Socials, Comms & AI', bucket: 'Socials', platform: 'Web', url: 'https://www.facebook.com' },
+            { name: 'Discord', category: 'Socials, Comms & AI', bucket: 'Socials', platform: 'Desktop & Web', url: 'https://discord.com/app' },
+            { name: 'LinkedIn', category: 'Socials, Comms & AI', bucket: 'Socials', platform: 'Web', url: 'https://www.linkedin.com' },
+            { name: 'Snapchat', category: 'Socials, Comms & AI', bucket: 'Socials', platform: 'iOS App', url: 'https://web.snapchat.com' },
+            { name: 'WhatsApp', category: 'Socials, Comms & AI', bucket: 'Socials', platform: 'iOS App', url: 'https://web.whatsapp.com' },
+            { name: 'Gemini', category: 'Socials, Comms & AI', bucket: 'Shared/Other', platform: 'Web & iOS', url: 'https://gemini.google.com' },
+            { name: 'Aveniz X', category: 'Socials, Comms & AI', bucket: 'Shared/Other', platform: 'Web', url: 'https://x.com' },
+
+            // Rewards & Points
+            { name: 'Air Miles', category: 'Rewards & Points', bucket: 'Shared/Other', platform: 'Web', url: 'https://auth.airmiles.ca' },
+            { name: 'Scene+', category: 'Rewards & Points', bucket: 'Socials', platform: 'Web', url: 'https://www.sceneplus.ca' },
+            { name: 'Cineplex', category: 'Rewards & Points', bucket: 'Socials', platform: 'Web', url: 'https://www.cineplex.com' },
+            { name: 'Tim Hortons', category: 'Rewards & Points', bucket: 'Socials', platform: 'iOS App', url: 'https://www.timhortons.ca' },
+            { name: "Wendy's", category: 'Rewards & Points', bucket: 'Socials', platform: 'iOS App', url: 'https://www.wendys.com/en-ca' },
+
+            // Daily Life & Utilities
+            { name: 'Lyft', category: 'Daily Life & Utilities', bucket: 'Socials', platform: 'iOS App', url: 'https://www.lyft.com' },
+            { name: 'ViewPoint', category: 'Daily Life & Utilities', bucket: 'Semi-Important', platform: 'Web', url: 'https://www.viewpoint.ca' },
+            { name: 'Ancestry', category: 'Daily Life & Utilities', bucket: 'Shared/Other', platform: 'Web', url: 'https://www.ancestry.ca' },
+            { name: 'Foqos', category: 'Daily Life & Utilities', bucket: 'Proton', platform: 'iOS App', url: '' },
+            { name: 'Latent', category: 'Daily Life & Utilities', bucket: 'Proton', platform: 'iOS App', url: '' },
+            { name: 'WeatherCAN', category: 'Daily Life & Utilities', bucket: 'Shared/Other', platform: 'iOS App', url: '' },
+
+            // Family-Shared
+            { name: 'Surfshark', category: 'Family-Shared', bucket: 'Shared/Other', platform: 'Desktop & iOS', url: 'https://my.surfshark.com' },
+            { name: 'Rogers', category: 'Family-Shared', bucket: 'Shared/Other', platform: 'Web', url: 'https://account.rogers.com' },
+            { name: 'Amazon', category: 'Family-Shared', bucket: 'Shared/Other', platform: 'Web', url: 'https://www.amazon.ca' },
+            { name: 'Avid / Pro Tools', category: 'Family-Shared', bucket: 'Shared/Other', platform: 'Desktop', url: 'https://my.avid.com' },
+            { name: 'Canex', category: 'Family-Shared', bucket: 'Shared/Other', platform: 'Web', url: 'https://canex.ca' }
+          ]
+        };
+      }
+
+      /* =========================================================
+         STATE & DEFENSIVE PERSISTENCE
+         ========================================================= */
+      let state = getDefaultData();
+      let currentMode = 'school';
+      let currentLibrary = 'dal';
+      let dailyEditMode = false;
+      let presenceView = 'moduled';
+      let presenceBucket = 'All';
+      let presenceQuery = '';
+      let cmdMatches = [];
+      let cmdIndex = 0;
+      let linkTarget = null;
+
+      function loadState() {
+        const def = getDefaultData();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) { state = def; return; }
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') { state = def; return; }
+
+          state = {
+            dailyApps: Array.isArray(parsed.dailyApps) ? parsed.dailyApps : def.dailyApps,
+            utilities: Array.isArray(parsed.utilities) ? parsed.utilities : def.utilities,
+            courses: Array.isArray(parsed.courses) ? parsed.courses : def.courses,
+            portals: {
+              glasgow: Array.isArray(parsed.portals?.glasgow) ? parsed.portals.glasgow : def.portals.glasgow,
+              dal: Array.isArray(parsed.portals?.dal) ? parsed.portals.dal : def.portals.dal
+            },
+            researchLinks: Array.isArray(parsed.researchLinks) ? parsed.researchLinks : def.researchLinks,
+            projects: Array.isArray(parsed.projects) ? parsed.projects : def.projects,
+            devConsole: Array.isArray(parsed.devConsole) ? parsed.devConsole : def.devConsole,
+            personal: {
+              finance: Array.isArray(parsed.personal?.finance) ? parsed.personal.finance : def.personal.finance,
+              music: Array.isArray(parsed.personal?.music) ? parsed.personal.music : def.personal.music,
+              socials: Array.isArray(parsed.personal?.socials) ? parsed.personal.socials : def.personal.socials,
+              culture: Array.isArray(parsed.personal?.culture) ? parsed.personal.culture : def.personal.culture,
+              rewards: Array.isArray(parsed.personal?.rewards) ? parsed.personal.rewards : def.personal.rewards
+            },
+            dailyNews: Array.isArray(parsed.dailyNews) ? parsed.dailyNews : def.dailyNews,
+            accounts: Array.isArray(parsed.accounts) ? parsed.accounts : def.accounts
+          };
+        } catch (err) {
+          state = def;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      /* =========================================================
+         HELPERS
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function getInitials(name) {
+        const parts = String(name || '').replace(/[^a-zA-Z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return '•';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+
+      function getHostname(url) {
+        try {
+          const u = new URL(url);
+          if (u.protocol === 'http:' || u.protocol === 'https:') return u.hostname;
+        } catch (e) {}
+        return null;
+      }
+
+      function iconMarkup(name, url, large) {
+        const host = getHostname(url);
+        const mono = esc(getInitials(name));
+        const cls = large ? 'ico-wrap lg' : 'ico-wrap';
+        if (!host) {
+          return `<span class="${cls}"><span class="ico-mono show">${mono}</span></span>`;
+        }
+        const src = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
+        return `<span class="${cls}"><img class="ico-img" src="${src}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.classList.add('show');" /><span class="ico-mono">${mono}</span></span>`;
+      }
+
+      function statusClass(s) {
+        if (s === 'Live') return 'st-live';
+        if (s === 'In Dev') return 'st-indev';
+        if (s === 'Local WP') return 'st-localwp';
+        return 'st-concept';
+      }
+
+      function bucketClass(b) {
+        if (b === 'Proton') return 'b-proton';
+        if (b === 'Semi-Important') return 'b-semi';
+        if (b === 'Socials') return 'b-socials';
+        if (b === 'Uni') return 'b-uni';
+        return 'b-other';
+      }
+
+      /* =========================================================
+         CLOCKS & THEME
+         ========================================================= */
+      function updateClocks() {
+        const now = new Date();
+        try {
+          document.getElementById('clock-gla').textContent = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false
+          }).format(now);
+          document.getElementById('clock-hfx').textContent = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Halifax', hour: '2-digit', minute: '2-digit', hour12: false
+          }).format(now);
+        } catch (e) {}
+      }
+
+      function applyTheme(theme) {
+        const t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+        document.getElementById('icon-sun').classList.toggle('hidden', t === 'dark');
+        document.getElementById('icon-moon').classList.toggle('hidden', t === 'light');
+      }
+
+      function switchMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.top-header .mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
         });
-    </script>
+        ['school', 'projects', 'personal'].forEach(m => {
+          document.getElementById(`view-${m}`).classList.toggle('hidden', m !== mode);
+        });
+      }
+
+      /* =========================================================
+         RENDERERS
+         ========================================================= */
+      function renderDailyRail() {
+        const list = document.getElementById('daily-rail-list');
+        document.getElementById('edit-daily-btn').classList.toggle('active', dailyEditMode);
+
+        list.innerHTML = state.dailyApps.map((app, i) => `
+          <div class="rail-item">
+            <a class="rail-link" href="${esc(app.url)}" target="_blank" rel="noopener" ${dailyEditMode ? 'onclick="event.preventDefault();"' : ''} aria-label="${esc(app.name)}">
+              ${iconMarkup(app.name, app.url, true)}
+            </a>
+            <span class="rail-tooltip">${esc(app.name)}</span>
+            ${dailyEditMode ? `
+              <div class="rail-edit-controls">
+                <button class="rail-mini-btn" data-edit-daily="${i}" title="Edit">✎</button>
+                <button class="rail-mini-btn" data-del-daily="${i}" title="Remove">✕</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-edit-daily]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.editDaily);
+            openLinkModal({ type: 'daily-edit', idx }, `Edit ${state.dailyApps[idx].name}`);
+          });
+        });
+
+        list.querySelectorAll('[data-del-daily]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.dailyApps.splice(Number(btn.dataset.delDaily), 1);
+            saveState();
+            renderDailyRail();
+            showToast('Daily app removed');
+          });
+        });
+      }
+
+      function renderUtilities() {
+        const el = document.getElementById('utilities-list');
+        el.innerHTML = state.utilities.map((u, i) => `
+          <div class="util-pill">
+            <a href="${esc(u.url)}" target="_blank" rel="noopener">
+              ${iconMarkup(u.name, u.url, false)}
+              <span>${esc(u.name)}</span>
+            </a>
+            <button class="util-remove" data-del-util="${i}" title="Remove bookmark">✕</button>
+          </div>
+        `).join('');
+
+        el.querySelectorAll('[data-del-util]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.utilities.splice(Number(btn.dataset.delUtil), 1);
+            saveState();
+            renderUtilities();
+            showToast('Bookmark removed');
+          });
+        });
+      }
+
+      function renderSchool() {
+        const cGrid = document.getElementById('courses-grid');
+        cGrid.innerHTML = state.courses.map((c, i) => `
+          <article class="course-card">
+            <div class="course-top">
+              <div>
+                <div class="course-code">${esc(c.code)}</div>
+                <h3 class="serif course-title">${esc(c.title)}</h3>
+              </div>
+              <button class="btn btn-sm" data-edit-course="${i}">Edit</button>
+            </div>
+
+            <div class="course-actions">
+              <a class="btn btn-sm" href="${esc(c.obsidianUrl)}"><span class="dot-violet"></span>Obsidian</a>
+              <a class="btn btn-sm btn-accent" href="${esc(c.moodleUrl)}" target="_blank" rel="noopener">Moodle ↗</a>
+              <button class="btn btn-sm" data-add-course-link="${i}" title="Add link">+ Add link</button>
+            </div>
+
+            ${(c.customLinks && c.customLinks.length) ? `
+              <div class="course-custom-links">
+                ${c.customLinks.map(l => `
+                  <a class="chip-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>
+                `).join('')}
+              </div>
+            ` : ''}
+          </article>
+        `).join('');
+
+        cGrid.querySelectorAll('[data-edit-course]').forEach(btn => {
+          btn.addEventListener('click', () => openCourseModal(Number(btn.dataset.editCourse)));
+        });
+        cGrid.querySelectorAll('[data-add-course-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.addCourseLink);
+            openLinkModal({ type: 'course', idx }, `Add Link · ${state.courses[idx].code}`);
+          });
+        });
+
+        const drawPortals = (arr, id) => {
+          document.getElementById(id).innerHTML = arr.map(p => `
+            <a class="portal-tile" href="${esc(p.url)}" target="_blank" rel="noopener">
+              <span>${esc(p.name)}</span>
+              <span style="opacity:0.45; font-size:11px;">↗</span>
+            </a>
+          `).join('');
+        };
+        drawPortals(state.portals.glasgow, 'portals-glasgow');
+        drawPortals(state.portals.dal, 'portals-dal');
+
+        document.getElementById('research-list').innerHTML = state.researchLinks.map(r => `
+          <a class="portal-tile" style="width:auto;" href="${esc(r.url)}" target="_blank" rel="noopener">
+            ${iconMarkup(r.name, r.url, false)}
+            <span>${esc(r.name)}</span>
+            <span style="opacity:0.45; font-size:11px;">↗</span>
+          </a>
+        `).join('');
+      }
+
+      function renderProjects() {
+        const grid = document.getElementById('projects-grid');
+        grid.innerHTML = state.projects.map((p, pIdx) => `
+          <article class="project-card">
+            <div>
+              <div class="project-head">
+                <h2 class="serif card-title">${esc(p.name)}</h2>
+                <button class="status-pill ${statusClass(p.status)}" data-cycle-status="${pIdx}" title="Click to cycle status">${esc(p.status)}</button>
+              </div>
+              <input class="focus-input" type="text" data-proj-focus="${pIdx}" value="${esc(p.focus)}" placeholder="Add 1-line current focus..." />
+            </div>
+
+            <div class="project-links">
+              ${(p.links || []).map((l, lIdx) => `
+                <div class="proj-link-row">
+                  <a class="proj-link-main" href="${esc(l.url)}" ${String(l.url).startsWith('obsidian://') ? '' : 'target="_blank" rel="noopener"'}>
+                    <span class="proj-link-name">${esc(l.name)}</span>
+                    <span class="proj-link-group">${esc(l.group || 'Link')}</span>
+                  </a>
+                  <button class="proj-del-btn" data-del-proj-link="${pIdx}:${lIdx}" title="Remove link">✕</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="project-foot">
+              <button class="btn btn-sm" data-add-proj-link="${pIdx}">+ Add link</button>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" data-edit-proj="${pIdx}">Edit</button>
+                ${state.projects.length > 1 ? `<button class="btn btn-sm" data-del-proj="${pIdx}">Delete</button>` : ''}
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('[data-cycle-status]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.cycleStatus);
+            const next = (PROJECT_STATUSES.indexOf(state.projects[idx].status) + 1) % PROJECT_STATUSES.length;
+            state.projects[idx].status = PROJECT_STATUSES[next];
+            saveState();
+            renderProjects();
+          });
+        });
+
+        grid.querySelectorAll('[data-proj-focus]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            state.projects[Number(inp.dataset.projFocus)].focus = inp.value.trim();
+            saveState();
+            showToast('Focus note saved');
+          });
+        });
+
+        grid.querySelectorAll('[data-add-proj-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.addProjLink);
+            openLinkModal({ type: 'project', idx }, `Add Link · ${state.projects[idx].name}`, {
+              label: 'Group',
+              options: ['Live', 'Local Dev', 'Admin', 'Store', 'Obsidian']
+            });
+          });
+        });
+
+        grid.querySelectorAll('[data-del-proj-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [pIdx, lIdx] = btn.dataset.delProjLink.split(':').map(Number);
+            state.projects[pIdx].links.splice(lIdx, 1);
+            saveState();
+            renderProjects();
+          });
+        });
+
+        grid.querySelectorAll('[data-edit-proj]').forEach(btn => {
+          btn.addEventListener('click', () => openProjectModal(Number(btn.dataset.editProj)));
+        });
+
+        grid.querySelectorAll('[data-del-proj]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.projects.splice(Number(btn.dataset.delProj), 1);
+            saveState();
+            renderProjects();
+            showToast('Project deleted');
+          });
+        });
+
+        const dock = document.getElementById('dev-console-list');
+        dock.innerHTML = state.devConsole.map((d, i) => `
+          <div class="util-pill">
+            <a href="${esc(d.url)}" target="_blank" rel="noopener">
+              ${iconMarkup(d.name, d.url, false)}
+              <span>${esc(d.name)}</span>
+            </a>
+            <button class="util-remove" data-del-dev="${i}" title="Remove">✕</button>
+          </div>
+        `).join('');
+
+        dock.querySelectorAll('[data-del-dev]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.devConsole.splice(Number(btn.dataset.delDev), 1);
+            saveState();
+            renderProjects();
+          });
+        });
+      }
+
+      function renderPersonal() {
+        const tileHtml = item => `
+          <a class="app-tile" href="${esc(item.url)}" target="_blank" rel="noopener">
+            ${iconMarkup(item.name, item.url, false)}
+            <span class="label">${esc(item.name)}</span>
+          </a>
+        `;
+
+        document.getElementById('personal-finance').innerHTML = state.personal.finance.map(tileHtml).join('');
+        document.getElementById('personal-music').innerHTML = state.personal.music.map(tileHtml).join('');
+        document.getElementById('personal-socials').innerHTML = state.personal.socials.map(tileHtml).join('');
+        document.getElementById('personal-culture').innerHTML = state.personal.culture.map(tileHtml).join('');
+        document.getElementById('personal-rewards').innerHTML = state.personal.rewards.map(tileHtml).join('');
+        document.getElementById('rewards-count').textContent = state.personal.rewards.length;
+
+        const newsEl = document.getElementById('daily-news-list');
+        newsEl.innerHTML = state.dailyNews.map((n, i) => `
+          <div class="news-pill">
+            <a href="${esc(n.url)}" target="_blank" rel="noopener">
+              ${iconMarkup(n.name, n.url, false)}
+              <span>${esc(n.name)}</span>
+              <span style="opacity:0.4; font-size:11px;">↗</span>
+            </a>
+            <div class="news-actions">
+              <button class="news-act-btn" data-edit-news="${i}" title="Edit">✎</button>
+              <button class="news-act-btn" data-del-news="${i}" title="Remove">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+        newsEl.querySelectorAll('[data-edit-news]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.editNews);
+            openLinkModal({ type: 'news-edit', idx }, `Edit ${state.dailyNews[idx].name}`);
+          });
+        });
+
+        newsEl.querySelectorAll('[data-del-news]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.dailyNews.splice(Number(btn.dataset.delNews), 1);
+            saveState();
+            renderPersonal();
+            showToast('News site removed');
+          });
+        });
+      }
+
+      /* =========================================================
+         FULL PRESENCE OVERLAY
+         ========================================================= */
+      function renderPresence() {
+        const q = presenceQuery.trim().toLowerCase();
+        const filtered = state.accounts.filter(acc => {
+          if (presenceBucket !== 'All' && acc.bucket !== presenceBucket) return false;
+          if (q && !`${acc.name} ${acc.category} ${acc.bucket} ${acc.platform}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const modWrap = document.getElementById('presence-moduled-container');
+        const listWrap = document.getElementById('presence-list-container');
+        modWrap.classList.toggle('hidden', presenceView !== 'moduled');
+        listWrap.classList.toggle('hidden', presenceView !== 'list');
+
+        if (presenceView === 'moduled') {
+          const grouped = {};
+          filtered.forEach(acc => {
+            if (!grouped[acc.category]) grouped[acc.category] = [];
+            grouped[acc.category].push(acc);
+          });
+          const cats = Object.keys(grouped);
+          if (!cats.length) {
+            modWrap.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">No accounts match your filter.</div>`;
+            return;
+          }
+          modWrap.innerHTML = cats.map(cat => `
+            <div class="card">
+              <div class="card-header">
+                <h3 class="serif" style="font-size:18px;">${esc(cat)}</h3>
+                <span class="count-badge">${grouped[cat].length}</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                ${grouped[cat].map(acc => {
+                  const tag = acc.url ? 'a' : 'div';
+                  const href = acc.url ? `href="${esc(acc.url)}" ${acc.url.startsWith('obsidian://') ? '' : 'target="_blank" rel="noopener"'}` : '';
+                  return `
+                    <${tag} ${href} class="presence-row">
+                      <span style="font-size:13px; font-weight:500;">${esc(acc.name)}${acc.url ? ' <span style="opacity:0.4; font-size:11px;">↗</span>' : ''}</span>
+                      <span class="bucket-badge ${bucketClass(acc.bucket)}">${esc(acc.bucket)}</span>
+                    </${tag}>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('');
+        } else {
+          const tbody = document.getElementById('presence-table-body');
+          if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-muted);">No accounts match your filter.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = filtered.map(acc => `
+            <tr>
+              <td style="font-weight:500;">
+                ${acc.url ? `<a href="${esc(acc.url)}" ${acc.url.startsWith('obsidian://') ? '' : 'target="_blank" rel="noopener"'}>${esc(acc.name)} <span style="opacity:0.4; font-size:11px;">↗</span></a>` : esc(acc.name)}
+              </td>
+              <td style="color:var(--text-secondary);">${esc(acc.category)}</td>
+              <td><span class="bucket-badge ${bucketClass(acc.bucket)}">${esc(acc.bucket)}</span></td>
+              <td style="color:var(--text-muted);">${esc(acc.platform)}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      function openPresence() {
+        document.getElementById('presence-overlay').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        renderPresence();
+      }
+
+      function closePresence() {
+        document.getElementById('presence-overlay').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      /* =========================================================
+         QUICK JUMP COMMAND PALETTE
+         ========================================================= */
+      function buildSearchIndex() {
+        const items = [
+          { name: 'School Workspace', category: 'Tab', bucket: 'Uni', action: () => { closePresence(); switchMode('school'); } },
+          { name: 'Projects Workspace', category: 'Tab', bucket: 'Proton', action: () => { closePresence(); switchMode('projects'); } },
+          { name: 'Personal Workspace', category: 'Tab', bucket: 'Socials', action: () => { closePresence(); switchMode('personal'); } },
+          { name: 'Full Presence Directory', category: 'Directory', bucket: 'Proton', action: () => openPresence() }
+        ];
+
+        state.dailyApps.forEach(a => items.push({ name: a.name, category: 'Daily App Rail', bucket: 'Socials', url: a.url }));
+        state.utilities.forEach(u => items.push({ name: u.name, category: 'Utilities', bucket: 'Proton', url: u.url }));
+        state.courses.forEach(c => {
+          items.push({ name: `${c.code} · ${c.title} (Obsidian)`, category: 'Course', bucket: 'Uni', url: c.obsidianUrl });
+          items.push({ name: `${c.code} · ${c.title} (Moodle)`, category: 'Course', bucket: 'Uni', url: c.moodleUrl });
+          (c.customLinks || []).forEach(l => items.push({ name: `${c.code} · ${l.name}`, category: 'Course Link', bucket: 'Uni', url: l.url }));
+        });
+        state.portals.glasgow.forEach(p => items.push({ name: p.name, category: 'Portal · Glasgow', bucket: 'Uni', url: p.url }));
+        state.portals.dal.forEach(p => items.push({ name: p.name, category: 'Portal · Dalhousie', bucket: 'Uni', url: p.url }));
+        state.researchLinks.forEach(r => items.push({ name: r.name, category: 'Research', bucket: 'Uni', url: r.url }));
+        state.projects.forEach(p => (p.links || []).forEach(l => items.push({ name: `${p.name} · ${l.name}`, category: 'Project', bucket: 'Proton', url: l.url })));
+        state.devConsole.forEach(d => items.push({ name: d.name, category: 'Dev Console', bucket: 'Proton', url: d.url }));
+        Object.entries(state.personal).forEach(([k, arr]) => arr.forEach(x => items.push({ name: x.name, category: `Personal · ${k}`, bucket: 'Socials', url: x.url })));
+        state.dailyNews.forEach(n => items.push({ name: n.name, category: 'Daily News', bucket: 'Socials', url: n.url }));
+        state.accounts.forEach(acc => items.push({
+          name: acc.name,
+          category: acc.category,
+          bucket: acc.bucket,
+          url: acc.url,
+          action: acc.url ? null : () => {
+            presenceQuery = acc.name;
+            document.getElementById('presence-search').value = acc.name;
+            openPresence();
+          }
+        }));
+        return items;
+      }
+
+      function fuzzy(q, text) {
+        if (!q) return true;
+        const lq = q.toLowerCase();
+        const lt = text.toLowerCase();
+        if (lt.includes(lq)) return true;
+        let qi = 0;
+        for (let i = 0; i < lt.length && qi < lq.length; i++) {
+          if (lt[i] === lq[qi]) qi++;
+        }
+        return qi === lq.length;
+      }
+
+      function updateCmdResults(query) {
+        const idx = buildSearchIndex();
+        const seen = new Set();
+        cmdMatches = [];
+        for (const item of idx) {
+          if (fuzzy(query.trim(), `${item.name} ${item.category} ${item.bucket}`)) {
+            const key = `${item.name}|${item.url || item.category}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              cmdMatches.push(item);
+              if (cmdMatches.length >= 14) break;
+            }
+          }
+        }
+        cmdIndex = 0;
+        drawCmdResults();
+      }
+
+      function drawCmdResults() {
+        const wrap = document.getElementById('cmd-results');
+        if (!cmdMatches.length) {
+          wrap.innerHTML = `<div style="padding:20px; text-align:center; font-size:12.5px; color:var(--text-muted);">No matching items found.</div>`;
+          return;
+        }
+        wrap.innerHTML = cmdMatches.map((item, i) => `
+          <button type="button" class="cmd-item ${i === cmdIndex ? 'selected' : ''}" data-cmd-i="${i}">
+            <div style="min-width:0;">
+              <div style="font-size:13.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(item.name)}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${esc(item.category)}</div>
+            </div>
+            <span class="bucket-badge ${bucketClass(item.bucket)}">${esc(item.bucket)}</span>
+          </button>
+        `).join('');
+
+        wrap.querySelectorAll('[data-cmd-i]').forEach(btn => {
+          btn.addEventListener('click', () => runCmd(Number(btn.dataset.cmdI)));
+        });
+      }
+
+      function runCmd(i) {
+        const item = cmdMatches[i];
+        if (!item) return;
+        closeCmd();
+        if (item.action) item.action();
+        else if (item.url) {
+          if (item.url.startsWith('obsidian://')) window.location.href = item.url;
+          else window.open(item.url, '_blank', 'noopener');
+        }
+      }
+
+      function openCmd() {
+        const m = document.getElementById('cmd-modal');
+        m.classList.remove('hidden');
+        const inp = document.getElementById('cmd-input');
+        inp.value = '';
+        updateCmdResults('');
+        setTimeout(() => inp.focus(), 10);
+      }
+
+      function closeCmd() {
+        document.getElementById('cmd-modal').classList.add('hidden');
+      }
+
+      /* =========================================================
+         MODALS
+         ========================================================= */
+      function openLinkModal(target, title, extraCfg) {
+        linkTarget = target;
+        const form = document.getElementById('link-modal-form');
+        form.reset();
+        document.getElementById('link-modal-title').textContent = title;
+
+        const extraWrap = document.getElementById('link-modal-extra');
+        const extraSel = document.getElementById('link-modal-extra-select');
+        if (extraCfg) {
+          document.getElementById('link-modal-extra-label').textContent = extraCfg.label;
+          extraSel.innerHTML = extraCfg.options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+          extraWrap.classList.remove('hidden');
+        } else {
+          extraWrap.classList.add('hidden');
+        }
+
+        if (target.type === 'daily-edit') {
+          form.elements.name.value = state.dailyApps[target.idx].name;
+          form.elements.url.value = state.dailyApps[target.idx].url;
+        } else if (target.type === 'news-edit') {
+          form.elements.name.value = state.dailyNews[target.idx].name;
+          form.elements.url.value = state.dailyNews[target.idx].url;
+        }
+
+        document.getElementById('link-modal').classList.remove('hidden');
+        setTimeout(() => form.elements.name.focus(), 10);
+      }
+
+      function openCourseModal(idx) {
+        const c = state.courses[idx];
+        const form = document.getElementById('course-modal-form');
+        form.elements.index.value = idx;
+        form.elements.code.value = c.code;
+        form.elements.title.value = c.title;
+        form.elements.obsidianUrl.value = c.obsidianUrl;
+        form.elements.moodleUrl.value = c.moodleUrl;
+
+        const wrap = document.getElementById('course-custom-links-wrap');
+        const list = document.getElementById('course-custom-links-list');
+        if (c.customLinks && c.customLinks.length) {
+          wrap.classList.remove('hidden');
+          list.innerHTML = c.customLinks.map((l, lIdx) => `
+            <span class="chip-link">
+              <span>${esc(l.name)}</span>
+              <button type="button" data-rm-clink="${idx}:${lIdx}" style="color:var(--text-muted);">✕</button>
+            </span>
+          `).join('');
+          list.querySelectorAll('[data-rm-clink]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const [cI, lI] = btn.dataset.rmClink.split(':').map(Number);
+              state.courses[cI].customLinks.splice(lI, 1);
+              saveState();
+              renderSchool();
+              openCourseModal(cI);
+            });
+          });
+        } else {
+          wrap.classList.add('hidden');
+        }
+        document.getElementById('course-modal').classList.remove('hidden');
+      }
+
+      function openProjectModal(idx) {
+        const form = document.getElementById('project-modal-form');
+        form.reset();
+        const isEdit = idx >= 0;
+        document.getElementById('project-modal-title').textContent = isEdit ? 'Edit Project' : 'Add Project';
+        document.getElementById('project-first-url-wrap').classList.toggle('hidden', isEdit);
+        form.elements.index.value = isEdit ? idx : -1;
+        if (isEdit) {
+          const p = state.projects[idx];
+          form.elements.name.value = p.name;
+          form.elements.status.value = p.status;
+          form.elements.focus.value = p.focus;
+        }
+        document.getElementById('project-modal').classList.remove('hidden');
+        setTimeout(() => form.elements.name.focus(), 10);
+      }
+
+      function renderAll() {
+        renderDailyRail();
+        renderUtilities();
+        renderSchool();
+        renderProjects();
+        renderPersonal();
+        renderPresence();
+      }
+
+      /* =========================================================
+         BOOTSTRAP & EVENTS
+         ========================================================= */
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+        updateClocks();
+        setInterval(updateClocks, 30000);
+        renderAll();
+
+        // Mode switcher
+        document.querySelectorAll('.top-header .mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+        });
+
+        // Theme toggle
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+          applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+
+        // Close modal buttons
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.add('hidden'));
+        });
+
+        // Left Rail buttons
+        document.getElementById('add-daily-btn').addEventListener('click', () => openLinkModal({ type: 'daily' }, 'Add Daily App'));
+        document.getElementById('edit-daily-btn').addEventListener('click', () => {
+          dailyEditMode = !dailyEditMode;
+          renderDailyRail();
+        });
+
+        // Utilities, Portals, Research, Dev, News, Personal add buttons
+        document.getElementById('add-utility-btn').addEventListener('click', () => openLinkModal({ type: 'utility' }, 'Add Utility Bookmark'));
+        document.getElementById('add-portal-btn').addEventListener('click', () => openLinkModal({ type: 'portal' }, 'Add Academic Portal', {
+          label: 'Tier', options: ['Glasgow', 'Dalhousie & Core']
+        }));
+        document.getElementById('add-research-btn').addEventListener('click', () => openLinkModal({ type: 'research' }, 'Add Research Link'));
+        document.getElementById('add-dev-btn').addEventListener('click', () => openLinkModal({ type: 'dev' }, 'Add Dev Console Tool'));
+        document.getElementById('add-news-btn').addEventListener('click', () => openLinkModal({ type: 'news' }, 'Add Daily News Site'));
+        document.querySelectorAll('[data-add-personal]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = btn.dataset.addPersonal;
+            openLinkModal({ type: 'personal', group: g }, `Add Link · ${g.charAt(0).toUpperCase() + g.slice(1)}`);
+          });
+        });
+
+        // Link Modal Submit
+        document.getElementById('link-modal-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const name = String(fd.get('name') || '').trim();
+          const url = String(fd.get('url') || '').trim();
+          const extra = String(fd.get('extra') || '');
+          if (!name || !url || !linkTarget) return;
+
+          if (linkTarget.type === 'daily') state.dailyApps.push({ name, url });
+          else if (linkTarget.type === 'daily-edit') state.dailyApps[linkTarget.idx] = { name, url };
+          else if (linkTarget.type === 'utility') state.utilities.push({ name, url });
+          else if (linkTarget.type === 'course') {
+            state.courses[linkTarget.idx].customLinks = state.courses[linkTarget.idx].customLinks || [];
+            state.courses[linkTarget.idx].customLinks.push({ name, url });
+          } else if (linkTarget.type === 'portal') {
+            if (extra === 'Glasgow') state.portals.glasgow.push({ name, url });
+            else state.portals.dal.push({ name, url });
+          } else if (linkTarget.type === 'research') state.researchLinks.push({ name, url });
+          else if (linkTarget.type === 'project') state.projects[linkTarget.idx].links.push({ group: extra || 'Live', name, url });
+          else if (linkTarget.type === 'dev') state.devConsole.push({ name, url });
+          else if (linkTarget.type === 'news') state.dailyNews.push({ name, url });
+          else if (linkTarget.type === 'news-edit') state.dailyNews[linkTarget.idx] = { name, url };
+          else if (linkTarget.type === 'personal') state.personal[linkTarget.group].push({ name, url });
+
+          saveState();
+          renderAll();
+          document.getElementById('link-modal').classList.add('hidden');
+          showToast('Saved');
+        });
+
+        // Edit Course Submit
+        document.getElementById('course-modal-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const idx = Number(fd.get('index'));
+          state.courses[idx] = {
+            ...state.courses[idx],
+            code: String(fd.get('code') || '').trim(),
+            title: String(fd.get('title') || '').trim(),
+            obsidianUrl: String(fd.get('obsidianUrl') || '').trim(),
+            moodleUrl: String(fd.get('moodleUrl') || '').trim()
+          };
+          saveState();
+          renderSchool();
+          document.getElementById('course-modal').classList.add('hidden');
+          showToast('Course updated');
+        });
+
+        // Add / Edit Project
+        document.getElementById('open-add-project-btn').addEventListener('click', () => openProjectModal(-1));
+        document.getElementById('project-modal-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const idx = Number(fd.get('index'));
+          const name = String(fd.get('name') || '').trim();
+          const status = String(fd.get('status') || 'Concept');
+          const focus = String(fd.get('focus') || '').trim();
+          const primaryUrl = String(fd.get('primaryUrl') || '').trim();
+
+          if (idx >= 0) {
+            state.projects[idx] = { ...state.projects[idx], name, status, focus };
+          } else {
+            state.projects.push({
+              name, status, focus,
+              links: primaryUrl ? [{ group: 'Live', name: 'Live Site', url: primaryUrl }] : []
+            });
+          }
+          saveState();
+          renderProjects();
+          document.getElementById('project-modal').classList.add('hidden');
+          showToast(idx >= 0 ? 'Project updated' : 'Project added');
+        });
+
+        // Library Toggle & Search
+        document.querySelectorAll('.lib-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentLibrary = btn.dataset.lib;
+            document.querySelectorAll('.lib-btn').forEach(b => b.classList.toggle('active', b.dataset.lib === currentLibrary));
+            document.getElementById('library-search-input').placeholder = currentLibrary === 'dal'
+              ? 'Search Novanet catalogue, articles, books...'
+              : 'Search University of Glasgow Library...';
+            document.getElementById('book-room-link').href = currentLibrary === 'dal'
+              ? 'https://dal.libcal.com/reserve/spaces'
+              : 'https://www.gla.ac.uk/myglasgow/library/study/';
+          });
+        });
+
+        document.getElementById('library-search-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const q = document.getElementById('library-search-input').value.trim();
+          if (!q) return;
+          const url = currentLibrary === 'dal'
+            ? `https://novanet-primo.hosted.exlibrisgroup.com/primo-explore/search?query=any,contains,${encodeURIComponent(q)}&tab=default_tab&search_scope=default_scope&vid=DAL`
+            : `https://eleanor.lib.gla.ac.uk/search/?searchtype=X&SORT=D&searcharg=${encodeURIComponent(q)}`;
+          window.open(url, '_blank', 'noopener');
+        });
+
+        // Rewards Drawer
+        document.getElementById('rewards-toggle-btn').addEventListener('click', () => {
+          const body = document.getElementById('rewards-drawer-body');
+          const chev = document.getElementById('rewards-chevron');
+          const isHidden = body.classList.toggle('hidden');
+          chev.classList.toggle('open', !isHidden);
+        });
+
+        // Full Presence Controls
+        document.getElementById('open-presence-btn').addEventListener('click', openPresence);
+        document.getElementById('personal-presence-link').addEventListener('click', openPresence);
+        document.getElementById('close-presence-btn').addEventListener('click', closePresence);
+
+        document.getElementById('presence-moduled-btn').addEventListener('click', () => {
+          presenceView = 'moduled';
+          document.getElementById('presence-moduled-btn').classList.add('active');
+          document.getElementById('presence-list-btn').classList.remove('active');
+          renderPresence();
+        });
+        document.getElementById('presence-list-btn').addEventListener('click', () => {
+          presenceView = 'list';
+          document.getElementById('presence-list-btn').classList.add('active');
+          document.getElementById('presence-moduled-btn').classList.remove('active');
+          renderPresence();
+        });
+
+        document.getElementById('presence-search').addEventListener('input', e => {
+          presenceQuery = e.target.value;
+          renderPresence();
+        });
+
+        document.querySelectorAll('#bucket-filter-pills [data-bucket]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            presenceBucket = btn.dataset.bucket;
+            document.querySelectorAll('#bucket-filter-pills [data-bucket]').forEach(b => {
+              b.classList.toggle('btn-accent', b.dataset.bucket === presenceBucket);
+            });
+            renderPresence();
+          });
+        });
+
+        // Add Account
+        document.getElementById('open-add-account-btn').addEventListener('click', () => {
+          document.getElementById('account-modal-form').reset();
+          document.getElementById('account-modal').classList.remove('hidden');
+        });
+        document.getElementById('account-modal-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.accounts.unshift({
+            name: String(fd.get('name') || '').trim(),
+            category: String(fd.get('category') || 'Core Identity & Security'),
+            bucket: String(fd.get('bucket') || 'Proton'),
+            platform: String(fd.get('platform') || 'Web'),
+            url: String(fd.get('url') || '').trim()
+          });
+          saveState();
+          renderPresence();
+          document.getElementById('account-modal').classList.add('hidden');
+          showToast('Account added');
+        });
+
+        // Export / Import / Reset
+        document.getElementById('export-json-btn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'presence-dashboard-backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Exported JSON backup');
+        });
+
+        document.getElementById('import-json-input').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed && typeof parsed === 'object') {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+                loadState();
+                renderAll();
+                showToast('Backup imported');
+              } else {
+                showToast('Invalid JSON file');
+              }
+            } catch (err) {
+              showToast('Could not parse JSON');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+          state = getDefaultData();
+          saveState();
+          renderAll();
+          showToast('Reset to defaults');
+        });
+
+        // Quick Jump
+        document.getElementById('open-cmd-btn').addEventListener('click', openCmd);
+        document.getElementById('cmd-modal').addEventListener('click', e => {
+          if (e.target.id === 'cmd-modal') closeCmd();
+        });
+        document.getElementById('cmd-input').addEventListener('input', e => updateCmdResults(e.target.value));
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', e => {
+          const tag = (document.activeElement?.tagName || '').toLowerCase();
+          const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+          const cmdOpen = !document.getElementById('cmd-modal').classList.contains('hidden');
+
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            cmdOpen ? closeCmd() : openCmd();
+            return;
+          }
+
+          if (cmdOpen) {
+            if (e.key === 'Escape') { e.preventDefault(); closeCmd(); }
+            else if (e.key === 'ArrowDown' && cmdMatches.length) { e.preventDefault(); cmdIndex = (cmdIndex + 1) % cmdMatches.length; drawCmdResults(); }
+            else if (e.key === 'ArrowUp' && cmdMatches.length) { e.preventDefault(); cmdIndex = (cmdIndex - 1 + cmdMatches.length) % cmdMatches.length; drawCmdResults(); }
+            else if (e.key === 'Enter') { e.preventDefault(); runCmd(cmdIndex); }
+            return;
+          }
+
+          if (e.key === 'Escape') {
+            ['link-modal', 'course-modal', 'project-modal', 'account-modal'].forEach(id => {
+              document.getElementById(id).classList.add('hidden');
+            });
+            closePresence();
+            return;
+          }
+
+          if (typing) return;
+          if (e.key === '/') { e.preventDefault(); openCmd(); }
+          else if (e.key === '1') { closePresence(); switchMode('school'); }
+          else if (e.key === '2') { closePresence(); switchMode('projects'); }
+          else if (e.key === '3') { closePresence(); switchMode('personal'); }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
